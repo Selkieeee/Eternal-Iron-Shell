@@ -1604,11 +1604,13 @@ $DidNotAskCharlotte
 SetTooltipHighlightColors hGood
 SetTooltipHighlights EISCharlotteRealHireOffer Friendly
 SetEnabled EISCharlotteRealHireOffer false",,,,B
-EISCharlotteRealHireSel,DialogOptionSelected,$option == EISCharlotteRealHireOffer,EISShowOfficerSkills eissneed,"Charlotte taps on her desk before responding. ""Ah, well since you've been helping so much, it's actually got me in good graces with my superiors. So much so that Ava even floated restoring my command and letting my old ship out of the dock.""
+EISCharlotteRealHireSel,DialogOptionSelected,$option == EISCharlotteRealHireOffer,"EISShowOfficerSkills eissneed
+EISSurvivalStoryCost EISCharlotteRealHireAccept CRUISER eis_charlotteHire","Charlotte taps on her desk before responding. ""Ah, well since you've been helping so much, it's actually got me in good graces with my superiors. So much so that Ava even floated restoring my command and letting my old ship out of the dock.""
 
 She pauses a bit before continuing, looking off into space. ""I actually applied for a position as a liaison for your fleet. I don't really fancy the idea of being made to work under another Eventide prick again. So what do you think, want to fly together after all, captain?"" She gives you a smirk.","EISCharlotteRealHireAccept:""Sounds good, miss 'Witch of Naraka'.""
 EISCharlotteRealHireDecline:""Maybe another time.""","Typo fix (vanilla terminology pass): liason -> liaison; It's -> it's.
-Terminology fix (vanilla terminology pass): Captain -> captain (direct address, vanilla lowercase).",B
+Terminology fix (vanilla terminology pass): Captain -> captain (direct address, vanilla lowercase).
+Requested (user): in survival mode the accept option costs story points equal to the survival mode cost of recovering a cruiser (ext_recoveryNonOwnSPCost, vanilla 2), at least 1, like the Acheron does for a capital. Free outside survival mode. Her ship, the Retaliator (XIV), is a cruiser.",B
 EISCharlotteRealHireAccept,DialogOptionSelected,$option == EISCharlotteRealHireAccept,"$EISCharlotteRecruited = true
 $EISCharlotteRetaliator = true
 EISHireOfficerWithShip eissneed eis_retaliator_Custom
@@ -3553,3 +3555,14 @@ EISHoomDcVisionLocked,EISHoomDcLoyaltyCheck,$player.sd_trueBeliever < 1,"SetEnab
 SetTooltip eis_hoom_dcVision ""You have not demonstrated a belief in Andrada.""",,,"Requested (user): I believe in Andrada's vision needs 1 point of vanilla's hidden Andradaist score ($player.sd_trueBeliever). Tooltip from the user.",
 EISHoomDcGloryLocked,EISHoomDcLoyaltyCheck,$player.sd_trueBeliever < 2,"SetEnabled eis_hoom_dcGlory false
 SetTooltip eis_hoom_dcGlory ""You have not developed your true dedication to Andradism.""",,,"Requested (user): Glory to the Sindrian Diktat! needs 2 points of vanilla's hidden Andradaist score ($player.sd_trueBeliever). Tooltip from the user.",
+# new lines - Survival mode start: an Iron Shell pilot in a derelict Valorous (EISValorousStart),,,,,,,
+EISNgcValorousStart,AddNewGameChoices,$extendedMode,"SetTooltip eis_ngcValorous ""An advanced Valorous-class frigate, damaged nearly beyond repair, and all alone.""",,"6:eis_ngcValorous:An Iron Shell pilot, awakening from emergency cryosleep in a derelict Valorous-class frigate","Requested (user): survival mode start option on the same level as vanilla's Hyperion start (ngcRandomStartExtHyperion, ""A mechanic, taking a...""). Text and tooltip from the user. Number 6 puts it after the vanilla survival starts (they use 3 to 5).",
+EISNgcValorousSel,NewGameOptionSelected,$option == eis_ngcValorous,"NGCAddShipSilent eis_valorous_survival
+$ngcEISValorous = true
+$ngcSkipTutorial = true
+NGCAddCharacterPoints 1
+NGCAddStandardStartingScript
+EISValorousStart
+NGCDone",,,"Requested (user): a copy of the Hyperion survival start with the eis_valorous_survival variant (from saves/common/SCVE), 7 random d-mods (the Hyperion has 7), 1 crew and 7500 more credits. The script is vanilla's survival path (ngcRandomExt3Sel, then NGCSelectDifficultyExt) with the ship swapped and EISValorousStart added right after NGCAddStandardStartingScript, so it runs after the standard start script.
+Changed (user): the same fixed 7 d-mods as the Hyperion instead of random ones, and a fixed 20000 credits instead of 7500 more than the Hyperion.
+Changed (user): Compromised Armor in place of Faulty Automated Systems (the Valorous has the same minimum and maximum crew); same change on the Nexerelin variant eis_valorous_survival_nex.",

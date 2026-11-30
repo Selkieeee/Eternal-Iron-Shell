@@ -89,6 +89,7 @@
     "specialForcesNamerClass":"exerelin.campaign.intel.specialforces.namer.PlanetNamer",
 
     "startShipsSolo":[
+		["eis_valorous_survival_nex"],	# derelict Valorous: the survival start's variant (eis_valorous_survival) with the Hyperion start's d-mods (Compromised Armor in place of Faulty Automated Systems)
 		["eis_vanguard_xiv_elite"],
 		["eis_courageous_standard"],
 		["wolf_hegemony_Assault"],

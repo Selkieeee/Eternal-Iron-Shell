@@ -1,3 +1,61 @@
+2.1.1
+New ship! Get the Acheron and recruit Hartley through some new interactions with the Diktat questline. Start it after getting Hartley as a contact with 50 rep.
+
+Misc:
+Now has patchlib as a dependency
+Nexerelin dependency removed - Kim Quy's two missions are (currently) locked without nexerelin
+Minor pass on player option syntax (removed periods)
+Minor pass on punctuation/wording
+Iron Shell commission counts as a Hegemony commission for all vanilla hege comm checks (again, lots of updates needed for 0.98.5)
+This includes for the diktat questline, where it functions identically to a Hegemony commission
+Full pass on logistics stats/PPT of ships/weapons/wings, normalized some values to vanilla standards
+Salary/DGP restoration cost pass for all hulls
+
+Hartley:
+[WIP] Now has a mini-questline, reactions to some vanilla events, and some unique rewards. Starts at 50 rep.
+Moved his Illustrious (XIV) production unlock to 75 rep.
+
+Charlotte:
+New reward option, at high rep she may act like the new vanilla personnel officer, finding you officers to recruit.
+
+Renown:
+Increased shield radius slightly
+DP 25 -> 28
+Annihilation protocol no longer grants speed/maneuverability
+
+Dauntless:
+Removed Operation Center hullmod
+
+Champion (XIV):
+2x hybrid smalls -> energy
+Ship system annihilation protocol -> high energy focus
+
+Celestial Aster/Blossom:
+Reverted 2.0.5 buffs to damage and ammo capacity
+They keep the 2.0.5 buffs to missile speed and spread
+
+Missions:
+Pirate System Bounty inherits vanilla changes (180 days, increased bounty payout)
+Spysat/Dead Drop inherit vanilla tuning values
+Extract Operative - sp officer recruit now level 3, with no elite skills, now grants 100% bonus xp
+Hartley recurring production contract now starts at 140% of base price (was 120%)
+
+SURVIVAL MODE:
+Custom survival starting ship (non-nex) with d-modded valorous.
+This variant is available under "solo" options with nexerelin.
+Balance changes:
+Surplus ship mission no longer offers ships with built-in aquila reactor
+Charlotte's recruit now costs SP
+Hartley's flagship costs more SP
+"Matching Vanilla" Survival Adjustments:
+Surplus ship uses vanilla survival tuning for ship price multi (2x + hull size multi)
+Hartley production contract credit limit up 5x in survival (to account for the 5-8x ship price multi)
+Hartley xiv conversion prices use survival price multis
+
+Bugfixes:
+Now throws an error on startup if you have multiple versions of Iron Shell enabled
+Fixed a bug during diktat questline where a raid listener was not nullchecking a market
+
 2.1.0
 Updated to 0.98.5
 

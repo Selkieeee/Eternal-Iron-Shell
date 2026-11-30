@@ -1,0 +1,56 @@
+{
+    "displayName": "Experimental",
+    "fluxCapacitors": 10,
+    "fluxVents": 10,
+    "goalVariant": false,
+    "hullId": "eis_valorous",
+    "hullMods": [
+        "expanded_cargo_holds",
+        "fluxcoil",
+        "fluxdistributor",
+        "comp_hull",
+        "faulty_grid",
+        "comp_armor",
+        "degraded_shields",
+        "degraded_engines",
+        "glitched_sensors",
+        "fragile_subsystems",
+    ],
+    "permaMods": [
+        "comp_hull",
+        "faulty_grid",
+        "comp_armor",
+        "degraded_shields",
+        "degraded_engines",
+        "glitched_sensors",
+        "fragile_subsystems",
+    ],
+    "sMods": [],
+    "suppressedMods": [],
+    "variantId": "eis_valorous_survival_nex",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "heavymortar",
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "lightdualac",
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS 001": "vulcan",
+            }
+        },
+    ],
+    "wings": [],
+    "modules": [],
+}

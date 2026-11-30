@@ -1,0 +1,40 @@
+{
+    "displayName": "Experimental",
+    "fluxCapacitors": 10,
+    "fluxVents": 10,
+    "goalVariant": false,
+    "hullId": "eis_valorous",
+    "hullMods": [
+        "expanded_cargo_holds",
+        "fluxcoil",
+        "fluxdistributor",
+    ],
+    "sMods": [],
+    "suppressedMods": [],
+    "variantId": "eis_valorous_survival",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "heavymortar",
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "lightdualac",
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS 001": "vulcan",
+            }
+        },
+    ],
+    "wings": [],
+    "modules": [],
+}
