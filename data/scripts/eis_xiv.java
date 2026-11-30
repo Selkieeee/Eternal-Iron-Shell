@@ -38,7 +38,8 @@ public class eis_xiv {
         public static String level5EffectText = Global.getSettings().getString("eis_ironshell", "eis_xiv5");
         public static String gunshieldEscortDisplayText = Global.getSettings().getString("eis_ironshell", "eis_xiv_gunshieldEscort");
 
-	private static boolean isXIVShip(ShipAPI ship) {
+	// public: also used by eis_unwaveringresolve
+	public static boolean isXIVShip(ShipAPI ship) {
 		if (ship == null || ship.getVariant() == null) return false;
 		return isXIVShip(ship.getVariant().hasHullMod("fourteenth"), ship.getVariant().getHullSpec().hasTag("heg_aux_bp"), ship.getVariant().getHullSpec().getManufacturer());
 	}

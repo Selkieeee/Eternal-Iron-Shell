@@ -126,14 +126,17 @@ public class MyLoveForIron implements EveryFrameScript {
             heartless.addTag("eis_VNSector");
             heartless.addTag("eis_mission");
             heartless.addTag("eis_hartley");
-            //Askonian Veterans during its Crisis (7 + 5)
-            heartless.getStats().setSkillLevel(Skills.HELMSMANSHIP, 2);
+            //Askonian Veterans during its Crisis
+            // Combat and Iron Shell skills are the same set as EISHellOfOurOwnMaking.HARTLEY_COMBAT_SKILLS (keep in
+            // sync). In the player's fleet he keeps only those; syncHartleySkills() switches the leadership and industry
+            // skills below off and on as he joins and leaves.
             heartless.getStats().setSkillLevel(Skills.TARGET_ANALYSIS, 1);
-            heartless.getStats().setSkillLevel(Skills.POLARIZED_ARMOR, 1);
-            heartless.getStats().setSkillLevel(Skills.IMPACT_MITIGATION, 2);
-            heartless.getStats().setSkillLevel(Skills.FIELD_MODULATION, 2);
-            heartless.getStats().setSkillLevel(Skills.COMBAT_ENDURANCE, 2);
+            heartless.getStats().setSkillLevel(Skills.SYSTEMS_EXPERTISE, 1);
+            heartless.getStats().setSkillLevel(Skills.GUNNERY_IMPLANTS, 1);
+            heartless.getStats().setSkillLevel(Skills.HELMSMANSHIP, 2);
+            heartless.getStats().setSkillLevel(Skills.ORDNANCE_EXPERTISE, 2);
             heartless.getStats().setSkillLevel(Skills.BALLISTIC_MASTERY, 2);
+            heartless.getStats().setSkillLevel("eis_unwaveringresolve", 2);
             // Attention! I am Head Commissioner here! You will obey or executed! (5)
             heartless.getStats().setSkillLevel(Skills.COORDINATED_MANEUVERS, 1);
             heartless.getStats().setSkillLevel(Skills.CREW_TRAINING, 1);

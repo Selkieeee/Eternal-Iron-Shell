@@ -16,4 +16,5 @@
 	"passThroughMissiles":true,
 	"passThroughFighters":true,
 	"passThroughFightersOnlyWhenDestroyed":true,
+	"onHitEffect":"data.scripts.weapons.eis_DurandalOnHitEffect",
 }

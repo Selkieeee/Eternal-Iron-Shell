@@ -1103,16 +1103,12 @@ EISAddSpecial modspec eis_damperhull
 EISAddSound technology2
 AddTextSmall ""You have received access to the Vanagloria Ionized Armor modspec"" highlight","""Iron Shell has been testing an armor modification using a prototype damper system from the pre-Collapse days. I've received authorization to grant you access, captain.""",,"Terminology fix (vanilla terminology pass): Captain -> captain (direct address, vanilla lowercase).",B
 ,,,,,,,
-HartleyShipSalePrint,eis_VNSectorDiscussionOptions,"$isPerson
-$id == eisdarren score:1000
-!$EISHartleyShipUnlocked
-$EISHartleyContact","EIS_DynamicPaginatedOptions addOption HartleyShipSaleOffer ""Request expanded nanoforge production clearance""",,,Changed: removed the trailing period from the option text (options without quotes do not end in a period).,b
-HartleyShipSaleDisable,eis_VNSectorDiscussionOptionsCheck,"!EISVibeCheck 50 100
+HartleyShipSaleDisable,eis_VNSectorDiscussionOptionsCheck,"!EISVibeCheck 75 100
 $id == eisdarren
-!$EISHartleyShipUnlocked","SetTooltip HartleyShipSaleOffer ""Your relation with Hartley is not on Friendly terms (50 relation).""
+!$EISHartleyShipUnlocked","SetTooltip HartleyShipSaleOffer ""Your relation with Hartley is not on Cooperative terms (75 relation).""
 SetTooltipHighlightColors hGood
-SetTooltipHighlights HartleyShipSaleOffer Friendly
-SetEnabled HartleyShipSaleOffer false",,,,b
+SetTooltipHighlights HartleyShipSaleOffer Cooperative
+SetEnabled HartleyShipSaleOffer false",,,"Requested (user): Request expanded nanoforge production clearance needs 75 relation (Cooperative), was 50 (Friendly).",b
 #HartleyShipSaleSel,DialogOptionSelected,$option == HartleyShipSaleOffer,"EISPrepareShipSale eis_illustrious_Standard
 EISPrepareShipSale SHOW
 FireBest HartleyShipSaleBuyCheck","Hartley puts down his Tri-Pad after reviewing your request. ""Capital ships don't just grow on trees, Captain."" He lets out a sigh, before sending the specifications to your Tri-Pad. ""It won't be factory new, but I can arrange a sale. Running these things isn't particularly cheap, and it's been rather quiet lately thanks to you."" Your logistics officer acknowledges the receipt of an invoice from the dockyards, although it's a list of typical ship supplies and service fees.","HartleyShipSaleBuy:Authorize the sale (425,000 credits)
@@ -1152,11 +1148,13 @@ $id == eisdarren score:1000
 $EISHartleyContact
 !$global.eis_hoom_accepted
 !$global.sdse_achillesDeclared
-!$global.eis_hoom_closed","EIS_DynamicPaginatedOptions addOption eis_hoom_discuss ""Discuss the Sindrian Diktat""",,,"Hell of Our Own Making: Hartley 75 relation reward that starts the mini-quest. Option label from the user.
+!$global.eis_hoom_closed
+!$global.eis_hoom_supportWithdrawn","EIS_DynamicPaginatedOptions addOption eis_hoom_discuss ""Discuss the Sindrian Diktat""",,,"Hell of Our Own Making: Hartley 75 relation reward that starts the mini-quest. Option label from the user.
 Before the civil war only; hidden once the quest is accepted (Report mission progress, EISHoomReportPrint, takes over).
 The same option is printed by EISHoomPrintWar during the war and EISHoomPrintPostWar after it; the three rows never match together.
 Placed right after EISHartleyXIVConversionPrint, not in the Hell of Our Own Making block at the bottom: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.
-Hidden for good once the player declared loyalty to Andrada or the Diktat to Hartley ($global.eis_hoom_closed, EISHoomDcVisionSel / EISHoomDcGlorySel).",
+Hidden for good once the player declared loyalty to Andrada or the Diktat to Hartley ($global.eis_hoom_closed, EISHoomDcVisionSel / EISHoomDcGlorySel).
+Requested (user): hidden once Hartley has withdrawn his support ($global.eis_hoom_supportWithdrawn, set by EISAcheronPatrol when the player destroys the EIS Acheron flying with his combat patrol).",
 EISHoomPrintWar,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren score:1000
 $EISHartleyContact
@@ -1166,10 +1164,12 @@ $global.sdse_achillesDeclared
 !$global.eis_hoom_joinDeclined
 !$global.eis_hoom_hartleyJoined
 !EISHellOfOurOwnMaking hartleyInFleet
-!$global.eis_hoom_closed","EIS_DynamicPaginatedOptions addOption eis_hoom_discuss ""Discuss the Sindrian Diktat""",,,"During the civil war (Case B), whether or not the quest was accepted, as long as Hartley is not in the fleet and the war conversation is not settled. War started = $global.sdse_achillesDeclared (Achilles declares after Hector; vanilla starts the standoff in the same conversation). War over = $global.askoniaStandoffCompleted.
+!$global.eis_hoom_closed
+!$global.eis_hoom_supportWithdrawn","EIS_DynamicPaginatedOptions addOption eis_hoom_discuss ""Discuss the Sindrian Diktat""",,,"During the civil war (Case B), whether or not the quest was accepted, as long as Hartley is not in the fleet and the war conversation is not settled. War started = $global.sdse_achillesDeclared (Achilles declares after Hector; vanilla starts the standoff in the same conversation). War over = $global.askoniaStandoffCompleted.
 Placed right after EISHartleyXIVConversionPrint, not in the Hell of Our Own Making block at the bottom: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.
 Hidden for good once the player declared loyalty to Andrada or the Diktat to Hartley ($global.eis_hoom_closed, EISHoomDcVisionSel / EISHoomDcGlorySel).
-Requested (user): Discuss the Sindrian Diktat stays hidden once the conversation was completed in an earlier phase, either with a recruitment offer (accepted: $global.eis_hoom_hartleyJoined; declined: $global.eis_hoom_joinDeclined, which has the retry instead) or with a negative outcome (before the war only $global.eis_hoom_closed, already checked).",
+Requested (user): Discuss the Sindrian Diktat stays hidden once the conversation was completed in an earlier phase, either with a recruitment offer (accepted: $global.eis_hoom_hartleyJoined; declined: $global.eis_hoom_joinDeclined, which has the retry instead) or with a negative outcome (before the war only $global.eis_hoom_closed, already checked).
+Requested (user): hidden once Hartley has withdrawn his support ($global.eis_hoom_supportWithdrawn, set by EISAcheronPatrol when the player destroys the EIS Acheron flying with his combat patrol).",
 EISHoomPrintPostWar,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren score:1000
 $EISHartleyContact
@@ -1179,32 +1179,45 @@ $global.askoniaStandoffCompleted
 !$global.eis_hoom_joinDeclined
 !$global.eis_hoom_hartleyJoined
 !EISHellOfOurOwnMaking hartleyInFleet
-!$global.eis_hoom_closed","EIS_DynamicPaginatedOptions addOption eis_hoom_discuss ""Discuss the Sindrian Diktat""",,,"After the civil war, as long as Hartley is not in the fleet and the post-war conversation is not settled ($global.eis_hoom_postWarResolved).
+!$global.eis_hoom_closed
+!$global.eis_hoom_supportWithdrawn","EIS_DynamicPaginatedOptions addOption eis_hoom_discuss ""Discuss the Sindrian Diktat""",,,"After the civil war, as long as Hartley is not in the fleet and the post-war conversation is not settled ($global.eis_hoom_postWarResolved).
 Placed right after EISHartleyXIVConversionPrint, not in the Hell of Our Own Making block at the bottom: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.
 Hidden for good once the player declared loyalty to Andrada or the Diktat to Hartley ($global.eis_hoom_closed, EISHoomDcVisionSel / EISHoomDcGlorySel).
-Requested (user): Discuss the Sindrian Diktat stays hidden once the conversation was completed in an earlier phase, either with a recruitment offer (accepted: $global.eis_hoom_hartleyJoined; declined: $global.eis_hoom_joinDeclined, which has the retry instead) or with a negative outcome. $global.eis_hoom_warResolved = the war conversation was settled (every war outcome except staying out over the comm, which stays open); before the war only $global.eis_hoom_closed, already checked.",
+Requested (user): Discuss the Sindrian Diktat stays hidden once the conversation was completed in an earlier phase, either with a recruitment offer (accepted: $global.eis_hoom_hartleyJoined; declined: $global.eis_hoom_joinDeclined, which has the retry instead) or with a negative outcome. $global.eis_hoom_warResolved = the war conversation was settled (every war outcome except staying out over the comm, which stays open); before the war only $global.eis_hoom_closed, already checked.
+Requested (user): hidden once Hartley has withdrawn his support ($global.eis_hoom_supportWithdrawn, set by EISAcheronPatrol when the player destroys the EIS Acheron flying with his combat patrol).",
 EISHoomReportPrint,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren score:1000
 $EISHartleyContact
 $global.eis_hoom_accepted
 !$global.eis_hoom_intelDelivered
-!$global.sdse_achillesDeclared","EIS_DynamicPaginatedOptions addOption eis_hoom_report ""Report mission progress""",,,"Shown after Hell of Our Own Making is accepted, until the intel is handed over or the civil war starts (then Discuss the Sindrian Diktat takes over). Option label from the user.
-Placed right after EISHartleyXIVConversionPrint, not in the Hell of Our Own Making block at the bottom: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.",
+!$global.sdse_achillesDeclared
+!$global.eis_hoom_supportWithdrawn","EIS_DynamicPaginatedOptions addOption eis_hoom_report ""Report mission progress""",,,"Shown after Hell of Our Own Making is accepted, until the intel is handed over or the civil war starts (then Discuss the Sindrian Diktat takes over). Option label from the user.
+Placed right after EISHartleyXIVConversionPrint, not in the Hell of Our Own Making block at the bottom: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.
+Requested (user): hidden once Hartley has withdrawn his support ($global.eis_hoom_supportWithdrawn, set by EISAcheronPatrol when the player destroys the EIS Acheron flying with his combat patrol).",
 EISHoomReconsiderPrint,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren score:1000
 $EISHartleyContact
 $global.eis_hoom_joinDeclined
 !$global.eis_hoom_hartleyJoined
-!EISHellOfOurOwnMaking hartleyInFleet","EIS_DynamicPaginatedOptions addOption eis_hoom_reconsider ""\""I have reconsidered your offer.\""""",,,"Hell of Our Own Making: after the player declined Hartley's offer to join (EISHoomJoinDeclineSel), they can take it up again from his Request to speak with list. Brings up his offer with Accept / Decline (EISHoomReconsiderSel). Option label from the user.
+!EISHellOfOurOwnMaking hartleyInFleet
+!$global.eis_hoom_supportWithdrawn","EIS_DynamicPaginatedOptions addOption eis_hoom_reconsider ""\""I have reconsidered your offer.\""""",,,"Hell of Our Own Making: after the player declined Hartley's offer to join (EISHoomJoinDeclineSel), they can take it up again from his Request to speak with list. Brings up his offer with Accept / Decline (EISHoomReconsiderSel). Option label from the user.
 Requested (user): available in every phase (before, during and after the war) once an offer was actually declined. Discuss the Sindrian Diktat stays hidden after a declined offer (EISHoomPrintWar / EISHoomPrintPostWar check $global.eis_hoom_joinDeclined), so this is the only way back. Before: hidden once both heirs had claimed.
-Placed right after EISHoomReportPrint: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.",
+Placed right after EISHoomReportPrint: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.
+Requested (user): hidden once Hartley has withdrawn his support ($global.eis_hoom_supportWithdrawn, set by EISAcheronPatrol when the player destroys the EIS Acheron flying with his combat patrol).",
 EISHoomFlagshipPrint,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren score:1000
 $EISHartleyContact
 $global.eis_hoom_acheronDeclined
 !$global.eis_hoom_gotAcheron
-EISHellOfOurOwnMaking hartleyInFleet","EIS_DynamicPaginatedOptions addOption eis_hoom_flagship ""\""Are you bringing your flagship?\""""",,,"Hell of Our Own Making: after Hartley joined without the Acheron (declined in EISHoomAcheronDeclineSel, or never asked about with Continue in EISHoomJoinContinueSel), the player can ask about it from his Request to speak with list, as long as he is still in the fleet and the Acheron has not been taken since. Option label from the user. Leads to EISHoomFlagshipSel, the same Acheron offer as when he joined.
-Placed right after EISHoomReportPrint: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.",
+EISHellOfOurOwnMaking hartleyInFleet
+!$global.eis_hoom_supportWithdrawn","EIS_DynamicPaginatedOptions addOption eis_hoom_flagship ""\""Are you bringing your flagship?\""""",,,"Hell of Our Own Making: after Hartley joined without the Acheron (declined in EISHoomAcheronDeclineSel, or never asked about with Continue in EISHoomJoinContinueSel), the player can ask about it from his Request to speak with list, as long as he is still in the fleet and the Acheron has not been taken since. Option label from the user. Leads to EISHoomFlagshipSel, the same Acheron offer as when he joined.
+Placed right after EISHoomReportPrint: EIS_DynamicPaginatedOptions lists options in file order, so this keeps it between Request XIV hull conversion and Ask about surplus nanoforge production.
+Requested (user): hidden once Hartley has withdrawn his support ($global.eis_hoom_supportWithdrawn, set by EISAcheronPatrol when the player destroys the EIS Acheron flying with his combat patrol). Not named by the user: added because the Acheron he would bring is destroyed.",
+HartleyShipSalePrint,eis_VNSectorDiscussionOptions,"$isPerson
+$id == eisdarren score:1000
+!$EISHartleyShipUnlocked
+$EISHartleyContact","EIS_DynamicPaginatedOptions addOption HartleyShipSaleOffer ""Request expanded nanoforge production clearance""",,,"Changed: removed the trailing period from the option text (options without quotes do not end in a period).
+Requested (user): listed below the Hell of Our Own Making options (Discuss the Sindrian Diktat, Report mission progress, I have reconsidered your offer, Are you bringing your flagship?). EIS_DynamicPaginatedOptions lists options in file order, so this row was moved from above EISHartleyXIVConversionPrint to right after EISHoomFlagshipPrint.",b
 EISHartleyXIVConversionDisable,eis_VNSectorDiscussionOptionsCheck,"!EISVibeCheck 50 100
 $id == eisdarren","SetTooltip EISHartleyXIVConversionOffer ""Your relation with Hartley is not on Friendly terms (50 relation).""
 SetTooltipHighlightColors hGood
@@ -2991,13 +3004,14 @@ Charlotte flashes you a smile. ""You'll buy, of course.""",,Text from the user. 
 # The menu option rows (EISHoomPrint / EISHoomPrintWar / EISHoomPrintPostWar / EISHoomReportPrint) sit right after EISHartleyXIVConversionPrint - menu options show in file order,,,,,,,
 EISHoomReportSel,DialogOptionSelected,$option == eis_hoom_report,FireAll EISHoomProgressOptions,"Hartley accepts your comm request on a secure channel. ""Any progress, Captain?""",,"Opens the progress report menu over the comm link (no shuttle).
 Text from the author (batch 1, pre-war).",
-EISHoomDisableRep,eis_VNSectorDiscussionOptionsCheck,"!EISVibeCheck 75 100
+EISHoomDisableRep,eis_VNSectorDiscussionOptionsCheck,"!EISVibeCheck 50 100
 $id == eisdarren
-!$global.eis_hoom_accepted","SetTooltip eis_hoom_discuss ""Your relation with Hartley is not on Cooperative terms (75 relation).""
+!$global.eis_hoom_accepted","SetTooltip eis_hoom_discuss ""Your relation with Hartley is not on Friendly terms (50 relation).""
 SetTooltipHighlightColors hGood
-SetTooltipHighlights eis_hoom_discuss Cooperative
+SetTooltipHighlights eis_hoom_discuss Friendly
 SetEnabled eis_hoom_discuss false",,,"Greys out Discuss the Sindrian Diktat below 75 relation (same wording as the other 75 relation tooltips).
-Only before the quest is accepted, so a later relation drop does not lock the player out of reporting back.",
+Only before the quest is accepted, so a later relation drop does not lock the player out of reporting back.
+Requested (user): Discuss the Sindrian Diktat needs 50 relation (Friendly) in every phase, was 75 (Cooperative). Same wording as the other 50 relation tooltips (EISHartleyXIVConversionDisable).",
 EISHoomDiscussSel,DialogOptionSelected,"$option == eis_hoom_discuss
 !$global.sdse_achillesDeclared
 !$global.askoniaStandoffCompleted","SetShortcut eis_hoom_declineVisit ""ESCAPE""","You broach a difficult topic with the Iron Shell Commissioner. It is no secret Hartley bears a heavy grudge against Philip Andrada and his mutiny against the Hegemony. A world destroyed, the Askonia system turned traitor, and a love lost. Rumors have circulated of unrest in the system, and you send a request to Hartley to discuss appropriate responses.
@@ -3065,11 +3079,13 @@ EISHoomWhySel,DialogOptionSelected,$option == eis_hoom_why,"$eis_hoom_askedWhy =
 FireAll EISHoomOfferOptions","""Of course it does. The Strategic Assembly has a strategy. They're putting their chips on that bastard Rao. Something about funding rebels, as if the Hegemony can't clean up its own messes."" Hartley scowls. ""And of course Kim agrees. We have no authority to act independently. Politics above honor.""",,"Text from the author (batch 1, pre-war). Grammar pass: couse -> course (x2); scowels -> scowls; independantly -> independently; comma splices after ""strategy"" and ""independently"" made into full stops.",
 EISHoomOffBooksSel,DialogOptionSelected,$option == eis_hoom_offBooks,"$eis_hoom_askedOffBooks = true 0
 FireAll EISHoomOfferOptions","""I can't issue an order that could compromise the chain of command. Mutiny is how this mess started. This is my battle, and I cannot fly alone against a polity, even if they are a band of traitors and cultists.""",,"Text from the author (batch 1, pre-war).",
-EISHoomDiktatCommSel,DialogOptionSelected,$option == eis_hoom_diktatComm,$eis_hoom_askedDiktatComm = true 0,"""And does that make you loyal to Andrada? Or just a spacer doing a job?""","1:eis_hoom_dcNoLoyalty:""No, I have no loyalty to Sindria itself.""
+EISHoomDiktatCommSel,DialogOptionSelected,$option == eis_hoom_diktatComm,"$eis_hoom_askedDiktatComm = true 0
+FireAll EISHoomDcLoyaltyCheck","""And does that make you loyal to Andrada? Or just a spacer doing a job?""","1:eis_hoom_dcNoLoyalty:""No, I have no loyalty to Sindria itself.""
 2:eis_hoom_dcBills:""I'd rather not oppose who pays the bills.""
 3:eis_hoom_dcVision:""I believe in Andrada's vision.""
 4:eis_hoom_dcGlory:""Glory to the Sindrian Diktat!""","Secondary dialog for a Diktat commission holder: Hartley questions the player, then it loops back to the offer menu.
-Text and option labels from the author (batch 2). The first two answers return to the offer; the last two close the questline ($global.eis_hoom_closed).",
+Text and option labels from the author (batch 2). The first two answers return to the offer; the last two close the questline ($global.eis_hoom_closed).
+Requested (user): the last two need vanilla's hidden Andradaist score ($player.sd_trueBeliever, raised by pro-Andrada answers in the Askonia quests): 1 for I believe in Andrada's vision, 2 for Glory to the Sindrian Diktat. Greyed out with a tooltip otherwise (EISHoomDcVisionLocked / EISHoomDcGloryLocked, fired here).",
 EISHoomProgressSel,DialogOptionSelected,$option == eis_hoom_progress,"$global.eis_hoom_accepted = true
 EISHellOfOurOwnMaking start
 FireAll EISHoomProgressOptions","Hartley raises an eyebrow. ""My read on the situation was right, then. Well, if you are in agreement, what have you found?""",,"Counts as accepting: starts the intel, then shows the progress report options.
@@ -3190,10 +3206,13 @@ Option label from the author (batch 1, pre-war).",
 EISHoomProgDoneSel,DialogOptionSelected,$option == eis_hoom_progDone,FireBest EISHoomVisitEnd,,,"Returns to his options.
 Ends the quest conversation with FireBest EISHoomVisitEnd: after a shuttle visit it resumes the normal music and returns to the planet interaction (EISHoomVisitEndShuttle); reached over the comm it returns to Hartley's options (EISHoomVisitEndComm).",
 EISHoomWarTalkStart,EISHoomWarTalkStart,,"BeginConversation eisdarren
-$player.eis_hoom_forcedTalk = true 0","You receive a notification that Hartley has requested an audience in person, surely to discuss the developments in the Askonia system.",eis_hoom_warMeet:Meet with Hartley,"Opened by EISHellOfOurOwnMakingWarTalk one in-game day after both heirs have claimed, if Hartley is in the player fleet then. Shown once.
+$player.eis_hoom_forcedTalk = true 0
+PlayCustomMusic music_ironshell_market_neutral
+$player.eis_hoom_music = true 0","You receive a notification that Hartley has requested an audience in person, surely to discuss the developments in the Askonia system.",eis_hoom_warMeet:Meet with Hartley,"Opened by EISHellOfOurOwnMakingWarTalk one in-game day after both heirs have claimed, if Hartley is in the player fleet then. Shown once.
 $player.eis_hoom_forcedTalk marks this dialog (lasts until it closes) so the endings close the dialog instead of returning to his contact options.
 Text from the user (war batch).
-Requested (user): a Continue between this and Hartley's text (EISHoomWarSuss), labelled Meet with Hartley; EISHoomWarMeetSel opens it.",
+Requested (user): a Continue between this and Hartley's text (EISHoomWarSuss), labelled Meet with Hartley; EISHoomWarMeetSel opens it.
+Requested (user): plays music_ironshell_market_neutral like the shuttle visits (EISHoomShuttleSelWar / EISHoomShuttleSelPostWar); $player.eis_hoom_music makes the ending (FireAll EISHoomMusicEnd in EISHoomWarCloseSel / EISHoomPostWarEndForced) resume the normal music. This talk mirrors the shuttle-visit conversation; keep later changes to that conversation in step here when relevant.",
 EISHoomWarSussText,EISHoomWarSuss,,FireAll EISHoomWarOptions,"The truth hangs over you both. Andrada himself is dead. It may have been obvious, but the confirmation has closed the door on any sort of personal revenge. Opis, and the other crimes perpetrated during Philip's life, will go unpunished. Hartley nods before he speaks, seemingly having made up his mind.
 
 ""Captain, I need to know where you stand. Even though that bastard is gone, I want to make sure everything he built burns. With the situation this volatile, one fleet can be the one that makes history.""",,"Shared by the shuttle visit during the war (Case B) and the in-fleet conversation.
@@ -3253,8 +3272,13 @@ INVENTED: option label Continue.",
 EISHoomWarAchBestSel,DialogOptionSelected,$option == eis_hoom_warAchBest,"$global.eis_hoom_warStance = achilles
 $global.eis_hoom_warResolved = true
 EISHellOfOurOwnMaking leave
+AdjustRepActivePerson -20
+PlayCustomMusic music_ironshell_market_hostile
+$player.eis_hoom_hostileEnd = true 0
 FireBest EISHoomWarEnd","""Then we have nothing more to discuss. I can only hope your gamble on Achilles is worth it.""",,"Confirmed: Hartley leaves the fleet if he is in it (EISHellOfOurOwnMaking leave), and the matter is settled.
-Text from the user (war batch 2).",
+Text from the user (war batch 2).
+Requested (user): plays music_ironshell_market_hostile (a negative choice). In the in-fleet talk it lasts until the closing Continue (EISHoomWarEndForced); on the shuttle visit $player.eis_hoom_hostileEnd gives the same Continue (EISHoomWarEndHostile) before the visit ends, so the track is heard; the normal music resumes when the conversation ends (EISHoomMusicEnd).
+Requested (user): -20 relation with Hartley (shuttle visit and in-fleet talk).",
 EISHoomWarHectorSel,DialogOptionSelected,$option == eis_hoom_warHector,"EIS_AddOptionConfirmation eis_hoom_warHecDecision ""This will have consequences..."" ""Confirm"" ""Never mind""","He gives you a stern look. ""Hector aims to reaffirm the rot his clone-father wrought upon the sector. He will take the place of that bastard Andrada and nothing will change! Untold lives lost and Askonia will not change one bit!""
 
 Hartley clenches his fist, nearly making a scowl. ""How many more times will history have to repeat itself? How many times must we repeat the tragedy of Opis for him to be stopped?""
@@ -3265,15 +3289,24 @@ Text from the user (war batch).",
 EISHoomWarHecDecisionSel,DialogOptionSelected,$option == eis_hoom_warHecDecision,"$global.eis_hoom_warStance = hector
 $global.eis_hoom_warResolved = true
 EISHellOfOurOwnMaking leave
+AdjustRepActivePerson -50
+PlayCustomMusic music_ironshell_market_hostile
+$player.eis_hoom_hostileEnd = true 0
 FireBest EISHoomWarEnd","""Then we have nothing more to discuss. I thought you a better leader than to wag your tail for that sham cub of Andrada's.""",,"Confirmed: Hartley leaves the fleet if he is in it, and the matter is settled.
-Text from the user (war batch 2).",
+Text from the user (war batch 2).
+Requested (user): plays music_ironshell_market_hostile (a negative choice). In the in-fleet talk it lasts until the closing Continue (EISHoomWarEndForced); on the shuttle visit $player.eis_hoom_hostileEnd gives the same Continue (EISHoomWarEndHostile) before the visit ends, so the track is heard; the normal music resumes when the conversation ends (EISHoomMusicEnd).
+Requested (user): -50 relation with Hartley (shuttle visit and in-fleet talk).",
 EISHoomWarReconsiderSel,DialogOptionSelected,$option == eis_hoom_warReconsider,FireAll EISHoomWarOptions,,,Back to the base options where he is sussing out your intentions.,
 EISHoomWarStayOutFleetSel,DialogOptionSelected,"$option == eis_hoom_warStayOut
 EISHellOfOurOwnMaking hartleyInFleet","$global.eis_hoom_warStance = stayOut
 $global.eis_hoom_warResolved = true
 EISHellOfOurOwnMaking leave
+AdjustRepActivePerson -10
+PlayCustomMusic music_ironshell_market_hostile
 FireBest EISHoomWarEnd","""Then we have nothing more to discuss. The sector will not wait for you, Captain, and neither will I.""",,"Hartley in the fleet (confirmed): he leaves it.
-Text from the user (war batch 2). Spacing: discuss.The -> discuss. The.",
+Text from the user (war batch 2). Spacing: discuss.The -> discuss. The.
+Requested (user): plays music_ironshell_market_hostile (a negative choice) until the closing Continue (EISHoomWarEndForced); the normal music resumes when the dialog closes (EISHoomMusicEnd).
+Requested (user): -10 relation with Hartley (in-fleet talk only; staying out over the comm, EISHoomWarStayOutSel, has no consequence).",
 EISHoomWarStayOutSel,DialogOptionSelected,$option == eis_hoom_warStayOut,FireBest EISHoomWarEnd,"""Then we have nothing more to discuss. The sector will not wait for you, Captain.""
 
 The topic is left open. You return to your ship in silence.",,"Hartley not in the fleet: the conversation ends, nothing is settled, and Discuss the Sindrian Diktat can start it again.
@@ -3285,9 +3318,12 @@ EISHoomWarCloseSel,DialogOptionSelected,$option == eis_hoom_warClose,"FireAll EI
 DismissDialog",,,"Closes the in-fleet conversation.
 Ends the quest conversation: FireAll EISHoomMusicEnd resumes the normal music if the shuttle visit started the Iron Shell track ($player.eis_hoom_music); it does nothing on the comm-only paths.",
 EISHoomPostWarTalkStart,EISHoomPostWarTalkStart,,"BeginConversation eisdarren
-$player.eis_hoom_forcedTalk = true 0","Hartley requests your presence, and you take a shuttle to meet in his quarters.",eis_hoom_pwMeet:Meet with Hartley,"Opened by EISHellOfOurOwnMakingPostWarTalk one in-game day after $global.askoniaStandoffCompleted, if Hartley is in the player fleet then. Shown once.
+$player.eis_hoom_forcedTalk = true 0
+PlayCustomMusic music_ironshell_market_neutral
+$player.eis_hoom_music = true 0","Hartley requests your presence, and you take a shuttle to meet in his quarters.",eis_hoom_pwMeet:Meet with Hartley,"Opened by EISHellOfOurOwnMakingPostWarTalk one in-game day after $global.askoniaStandoffCompleted, if Hartley is in the player fleet then. Shown once.
 Requested (user): a Continue between this and Hartley's text (EISHoomPostWarTalk), labelled Meet with Hartley; EISHoomPwMeetSel opens it. Same as the war talk (EISHoomWarMeetSel).
-Text from the user (post-war batch).",
+Text from the user (post-war batch).
+Requested (user): plays music_ironshell_market_neutral like the shuttle visits (EISHoomShuttleSelWar / EISHoomShuttleSelPostWar); $player.eis_hoom_music makes the ending (FireAll EISHoomMusicEnd in EISHoomWarCloseSel / EISHoomPostWarEndForced) resume the normal music. This talk mirrors the shuttle-visit conversation; keep later changes to that conversation in step here when relevant.",
 EISHoomPostWarTalkText,EISHoomPostWarTalk,,FireAll EISHoomPostWarOptions,"""So it's over, all of it."" The civil war may have only lasted a short time, but its sudden resolution hasn't quite settled in for either of you. While the main players were pushed into their places by the powers that be of the sector, the war was won in space by those like yourself. Small traders, powerful warfleets. Some following profit, others ideals.",,"Shared by the shuttle visit after the war and the in-fleet conversation. Only the player options and his replies change.
 Text from the user (post-war batch 2). Idiom: the powers at be -> the powers that be.",
 EISHoomPostWarOptSindria,EISHoomPostWarOptions,"$global.cadenBlowsUpSindria
@@ -3309,11 +3345,14 @@ Text from the user (post-war batch).",
 EISHoomPwHectorSel,DialogOptionSelected,$option == eis_hoom_pwHector,"$global.eis_hoom_postWarStance = hector
 $global.eis_hoom_postWarResolved = true
 EISHellOfOurOwnMaking leave
-AdjustRepActivePerson -100","""And we failed to stop him. Andrada must be smiling in his grave, that despite the dilapidated state of his empire, a fool with his face is continuing to lead his cult of personality.""
+AdjustRepActivePerson -50
+PlayCustomMusic music_ironshell_market_hostile","""And we failed to stop him. Andrada must be smiling in his grave, that despite the dilapidated state of his empire, a fool with his face is continuing to lead his cult of personality.""
 
-He bears a somber impression. A man overcome with loss. ""There's nothing left for me now.""",eis_hoom_pwClose:Continue,"Hartley leaves the fleet if he is in it, and loses 100 relation with the player either way (AdjustRepActivePerson -100).
+He bears a somber impression. A man overcome with loss. ""There's nothing left for me now.""",eis_hoom_pwClose:Continue,"Hartley leaves the fleet if he is in it, and loses 50 relation with the player either way (AdjustRepActivePerson -50).
 The departure and relation change are shown under his reply; Continue then ends the conversation.
-Text from the user (post-war batch).",
+Text from the user (post-war batch).
+Requested (user): plays music_ironshell_market_hostile (a negative choice) until Continue; the normal music resumes when the conversation ends (EISHoomPostWarEnd, then EISHoomMusicEnd).
+Requested (user): relation loss changed from -100 to -50.",
 EISHoomPwCloseSel,DialogOptionSelected,$option == eis_hoom_pwClose,FireBest EISHoomPostWarEnd,,,Ends the conversation.,
 EISHoomPostWarEndForced,EISHoomPostWarEnd,$player.eis_hoom_forcedTalk,"FireAll EISHoomMusicEnd
 DismissDialog",,,"In the in-fleet conversation: closes the dialog.
@@ -3351,43 +3390,58 @@ Option label Continue from the user.",
 EISHoomPwAchBelieveSel,DialogOptionSelected,$option == eis_hoom_pwAchBelieve,"$global.eis_hoom_postWarStance = achillesBelieve
 $global.eis_hoom_postWarResolved = true
 EISHellOfOurOwnMaking leave
+AdjustRepActivePerson -20
+PlayCustomMusic music_ironshell_market_hostile
+$player.eis_hoom_hostileEnd = true 0
 FireBest EISHoomWarEnd","He gives you a look of pity. ""Then you're as much a victim of Andradism as the rest of those traitors.""",,"Confirmed: Hartley leaves the fleet if he is in it.
-Text from the user (post-war batch).",
+Text from the user (post-war batch).
+Requested (user): plays music_ironshell_market_hostile (a negative choice). In the in-fleet talk it lasts until the closing Continue (EISHoomWarEndForced); on the shuttle visit $player.eis_hoom_hostileEnd gives the same Continue (EISHoomWarEndHostile) before the visit ends, so the track is heard; the normal music resumes when the conversation ends (EISHoomMusicEnd).
+Requested (user): -20 relation with Hartley.",
 EISHoomPwAchRegretSel,DialogOptionSelected,$option == eis_hoom_pwAchRegret,"$global.eis_hoom_postWarStance = achillesRegret
 $global.eis_hoom_postWarResolved = true
+AdjustRepActivePerson -10
 FireBest EISHoomWarEnd","""There's only so much one fleet can influence the fate of a sector."" He weakly reassures you. He has lost, but it is a loss shared.",,"Hartley is angry but does not leave.
-Text from the user (post-war batch).",
+Text from the user (post-war batch).
+Requested (user): -10 relation with Hartley; he still stays.",
 EISHoomReconsiderSel,DialogOptionSelected,$option == eis_hoom_reconsider,EISShowOfficerSkills eisdarren,"You bring up Hartley's previous offer, and reconsider his request to join your fleet.","eis_hoom_joinAccept:Accept
 eis_hoom_joinDecline:Decline","Hell of Our Own Making: ""I have reconsidered your offer."" (EISHoomReconsiderPrint). Brings up the same Accept / Decline as the intel handover (EISHoomIntelAndradasSel): Accept recruits him (EISHoomJoinAcceptSel), Decline turns him down again (EISHoomJoinDeclineSel) and the option stays available.
 Text from the author.
 EISShowOfficerSkills eisdarren prints his skill panel under the text (scripts run after the text), as Charlotte's hire offer does.",
-EISHoomDcNoLoyaltySel,DialogOptionSelected,$option == eis_hoom_dcNoLoyalty,FireAll EISHoomOfferOptions,"""Then you're in the perfect position, if we are in agreement. The Hegemony isn't going to ask about your prior loyalties once Sindria falls.""",,"Diktat commission answer: back to the offer. Option label from the author (batch 2).
-Text from the author (batch 3). Grammar pass: no changes.",
+EISHoomDcNoLoyaltySel,DialogOptionSelected,$option == eis_hoom_dcNoLoyalty,"$player.sd_trueBeliever--
+FireAll EISHoomOfferOptions","""Then you're in the perfect position, if we are in agreement. The Hegemony isn't going to ask about your prior loyalties once Sindria falls.""",,"Diktat commission answer: back to the offer. Option label from the author (batch 2).
+Text from the author (batch 3). Grammar pass: no changes.
+Requested (user): lowers vanilla's hidden Andradaist score ($player.sd_trueBeliever) by 1; it can go below 0, which vanilla treats as not a believer (all its checks are > 0 / > 1 / > 2 or < 1 / < 2 / < 3).",
 EISHoomDcBillsSel,DialogOptionSelected,$option == eis_hoom_dcBills,FireAll EISHoomOfferOptions,"""There's plenty of ways for a spacer to earn some credits, as I'm sure you're aware."" Hartley gives you a stern look. ""So are you willing to bite the Lion's hand? Or let it keep feeding you?""",,"Diktat commission answer: back to the offer. Option label from the author (batch 2).
 Text from the author (batch 3). Grammar pass: no changes.",
 EISHoomDcVisionSel,DialogOptionSelected,$option == eis_hoom_dcVision,"$global.eis_hoom_closed = true
 AdjustRepActivePerson -50
+$player.sd_trueBeliever++
 PlayCustomMusic music_ironshell_market_hostile","""Then we have nothing further to discuss."" Hartley shakes his head, concealing his anger through a veil of professionalism.
 
 You are escorted out of the station by the local security detail.",eis_hoom_dcLeave:Continue,"Diktat commission answer: -50 relation with Hartley and the questline is closed for good ($global.eis_hoom_closed hides Discuss the Sindrian Diktat in every phase). Option label from the author (batch 2).
 Text from the author (batch 3). Grammar pass: no changes.
-Requested (user): the music switches to ShellInteraction_Hostile (music_ironshell_market_hostile). The exit moved to a Continue (EISHoomDcLeaveSel) so the track plays while the reply is on screen; relation, contact and closed-flag changes still happen here.",
+Requested (user): the music switches to ShellInteraction_Hostile (music_ironshell_market_hostile). The exit moved to a Continue (EISHoomDcLeaveSel) so the track plays while the reply is on screen; relation, contact and closed-flag changes still happen here.
+Requested (user): needs 1 point of vanilla's Andradaist score ($player.sd_trueBeliever) and adds 1 more.",
 EISHoomDcGlorySel,DialogOptionSelected,$option == eis_hoom_dcGlory,"$global.eis_hoom_closed = true
 AdjustRepActivePerson -100
+$player.sd_trueBeliever++
+$player.sd_trueBeliever++
 RemoveContact eisdarren
 unset $EISHartleyContact
 PlayCustomMusic music_ironshell_market_hostile","""Get out. You're lucky I don't kill you where you stand.""
 
 The station's security detail escorts you back to your shuttle, and you are notified that your secure channel with Commissioner Darren Hartley has been denied, and further funding revoked.",eis_hoom_dcLeave:Continue,"Diktat commission answer: -100 relation with Hartley, the questline is closed for good ($global.eis_hoom_closed) and Hartley is lost as a contact: vanilla RemoveContact ends his contact intel, and unsetting $EISHartleyContact hides the Iron Shell options that need it (set by EISHartleyVanguardReward). Option label from the author (batch 2).
 Text from the author (batch 3). Grammar pass: no changes.
-Requested (user): the music switches to ShellInteraction_Hostile (music_ironshell_market_hostile). The exit moved to a Continue (EISHoomDcLeaveSel) so the track plays while the reply is on screen; relation, contact and closed-flag changes still happen here.",
+Requested (user): the music switches to ShellInteraction_Hostile (music_ironshell_market_hostile). The exit moved to a Continue (EISHoomDcLeaveSel) so the track plays while the reply is on screen; relation, contact and closed-flag changes still happen here.
+Requested (user): needs 2 points of vanilla's Andradaist score ($player.sd_trueBeliever) and adds 2 more.",
 EISHoomIntelNotDecrypted,EISHoomIntelCheck,!$global.sd7s_decryptedAndradaFiles,"SetEnabled eis_hoom_intelAndradas false
 SetTooltip eis_hoom_intelAndradas ""You need to decrypt the ANDRADA files first.""",,,"Greys out ""It seems to have to do with Andrada"" until the ANDRADA files are decrypted. $global.sd7s_decryptedAndradaFiles is set by vanilla The Seven Sons when the files are cracked and never unset.
 INVENTED: tooltip text ""You need to decrypt the ANDRADA files first.""",
 EISHoomDiscussHighlightRep,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren
-EISVibeCheck 75 100",EIS_DynamicPaginatedOptions setColor eis_hoom_discuss highlight,,,"Requested (user): highlight the option when it can be used. EIS_DynamicPaginatedOptions setColor only colours the option if a print row added it in the same menu, so the conditions here need not repeat the print row's.
-Discuss the Sindrian Diktat at Cooperative (75+) relation: the reverse of EISHoomDisableRep, which greys it out below 75.",
+EISVibeCheck 50 100",EIS_DynamicPaginatedOptions setColor eis_hoom_discuss highlight,,,"Requested (user): highlight the option when it can be used. EIS_DynamicPaginatedOptions setColor only colours the option if a print row added it in the same menu, so the conditions here need not repeat the print row's.
+Discuss the Sindrian Diktat at Cooperative (75+) relation: the reverse of EISHoomDisableRep, which greys it out below 75.
+Requested (user): highlighted from 50 relation now, matching EISHoomDisableRep.",
 EISHoomDiscussHighlightAccepted,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren
 $global.eis_hoom_accepted",EIS_DynamicPaginatedOptions setColor eis_hoom_discuss highlight,,,"Requested (user): highlight the option when it can be used. EIS_DynamicPaginatedOptions setColor only colours the option if a print row added it in the same menu, so the conditions here need not repeat the print row's.
@@ -3445,8 +3499,10 @@ Loops back to the question menu.",
 EISSD7SCelestePrivacySel,DialogOptionSelected,$option == eis_sd7s_celestePrivacy,"$eis_sd7s_saidPrivacy = true 0
 FireAll EISSD7SCelesteHubOpts","She looks at you with a confused expression. ""Did you not read our contract? Getting verbal authorization for every interaction is why bureaucracy moves so slowly.""",,"Text from the author (Seven Sons Celeste route).
 Loops back to the question menu (not stated in the request; assumed like the two questions above). The contract is the House Celeste technology sharing contract from EISReward1. Spelling: beurocracy -> bureaucracy.",
-EISSD7SCelesteHowLongSel,DialogOptionSelected,$option == eis_sd7s_celesteHowLong,"AddTextSmall ""Received decrypted files from Caeda Celeste"" highlight",You hear a ping on your datapad.,"eis_sd7s_celesteFast:""That was... faster than I expected.""","Text from the author (Seven Sons Celeste route).
-From here the conversation runs straight through to opening the files. The highlight line matches vanilla's ""Received decrypted files from Orcus Rao"".",
+EISSD7SCelesteHowLongSel,DialogOptionSelected,$option == eis_sd7s_celesteHowLong,"AddTextSmall ""Received decrypted files from Caeda Celeste"" highlight
+EISAddSound technology2",You hear a ping on your datapad.,"eis_sd7s_celesteFast:""That was... faster than I expected.""","Text from the author (Seven Sons Celeste route).
+From here the conversation runs straight through to opening the files. The highlight line matches vanilla's ""Received decrypted files from Orcus Rao"".
+Requested (user): plays technology2 (EISAddSound), the same sound as the contacts' modspec rewards (EISHartleyReward, EISReward2, EISCharlotteReward1, AvaAquilaReactorReward).",
 EISSD7SCelesteFastSel,DialogOptionSelected,$option == eis_sd7s_celesteFast,,"""I make it a habit to check your logs while you are in-system, so the decryption was already in progress. You always have the most interesting data of anyone who comes around here."" She gives you a genuine, satisfied smile, as if routine security breaches and categorizing the collective starship logs of every spacer in the Naraka system were just another hobby of hers.",eis_sd7s_celesteThoughts:Ask if she has any thoughts on the contents,"Text from the author (Seven Sons Celeste route).
 Grammar pass: ""in-progress"" -> ""in progress""; ""the most interesting data out of everyone that comes around here"" -> ""the most interesting data of anyone who comes around here""; ""as if ... is just another hobby"" -> ""as if ... were just another hobby"" (two subjects, hypothetical); closed her quotation before ""She gives you"".",
 EISSD7SCelesteThoughtsSel,DialogOptionSelected,$option == eis_sd7s_celesteThoughts,"SetTextHighlights ""Commissioner Hartley"" ""Orcus Rao""","She gives it some thought, looking a bit bored now that the decryption is complete. ""I have little interest in their internal politics. Sindria's technological progress has been rather dull, even with help from Tri-Tachyon.""
@@ -3488,3 +3544,12 @@ EISHoomPwAgree,EISHoomPostWarJoinOrAgree,EISHellOfOurOwnMaking hartleyInFleet,Fi
 ""It seems that I still feel more at home in command of a starship than being a glorified dock manager.""",,"Requested (user): a post-war version of EISHoomWarAgree, whose line is about the war. Same three entry points as EISHoomPwOfferJoin.
 Hartley already in the fleet: he agrees with you instead of offering to join; FireBest EISHoomWarEnd gives the in-fleet Continue that closes the dialog.
 Text from the user (post-war batch).",
+# new lines - Hell of Our Own Making: hostile track on negative choices,,,,,,,
+EISHoomWarEndHostile,EISHoomWarEnd,"$player.eis_hoom_hostileEnd
+!$player.eis_hoom_forcedTalk",,,eis_hoom_hostileClose:Continue,"Requested (user): on the shuttle visit, the negative endings (EISHoomWarAchBestSel, EISHoomWarHecDecisionSel, EISHoomPwAchBelieveSel) get a Continue before the visit ends, so the hostile track they start is heard. Scores 2 and beats EISHoomWarEndContact (0); never matches the in-fleet talk, which has its own Continue (EISHoomWarEndForced). $player.eis_hoom_hostileEnd lasts until the dialog closes.",
+EISHoomHostileCloseSel,DialogOptionSelected,$option == eis_hoom_hostileClose,FireBest EISHoomVisitEnd,,,"Ends the shuttle visit after a negative choice: back to the planet, normal music resumes (EISHoomVisitEndShuttle).",
+# new lines - Hell of Our Own Making: Andradaist score on the Diktat commission answers,,,,,,,
+EISHoomDcVisionLocked,EISHoomDcLoyaltyCheck,$player.sd_trueBeliever < 1,"SetEnabled eis_hoom_dcVision false
+SetTooltip eis_hoom_dcVision ""You have not demonstrated a belief in Andrada.""",,,"Requested (user): I believe in Andrada's vision needs 1 point of vanilla's hidden Andradaist score ($player.sd_trueBeliever). Tooltip from the user.",
+EISHoomDcGloryLocked,EISHoomDcLoyaltyCheck,$player.sd_trueBeliever < 2,"SetEnabled eis_hoom_dcGlory false
+SetTooltip eis_hoom_dcGlory ""You have not developed your true dedication to Andradism.""",,,"Requested (user): Glory to the Sindrian Diktat! needs 2 points of vanilla's hidden Andradaist score ($player.sd_trueBeliever). Tooltip from the user.",

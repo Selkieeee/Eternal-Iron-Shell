@@ -14,8 +14,7 @@
   "builtInMods": [
     "fourteenth",
 	"eis_vengeance_dauntless",
-	"eis_heavyweaponintegration",
-    "operations_center"
+	"eis_heavyweaponintegration"
   ],
   "builtInWings": [
     "eis_gunshield_wing",

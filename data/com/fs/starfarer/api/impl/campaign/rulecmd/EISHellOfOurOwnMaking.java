@@ -15,8 +15,10 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
+import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.util.Misc;
 
+import data.scripts.campaign.EISAcheronPatrol;
 import data.scripts.campaign.intel.EISHellOfOurOwnMakingIntel;
 import data.scripts.campaign.intel.EISHellOfOurOwnMakingTalkTrigger;
 
@@ -125,6 +127,81 @@ public class EISHellOfOurOwnMaking extends BaseCommandPlugin {
         return fleet.getFleetData().getOfficerData(hartley) != null;
     }
 
+    // Hartley's combat and Iron Shell skills, the same as an NPC and in the player's fleet: [skill id, level]
+    public static final Object[][] HARTLEY_COMBAT_SKILLS = {
+            {Skills.TARGET_ANALYSIS, 1},
+            {Skills.SYSTEMS_EXPERTISE, 1},
+            {Skills.GUNNERY_IMPLANTS, 1},
+            {Skills.HELMSMANSHIP, 2},
+            {Skills.ORDNANCE_EXPERTISE, 2},
+            {Skills.BALLISTIC_MASTERY, 2},
+            {"eis_xiv", 2},
+            {"eis_unwaveringresolve", 2},
+    };
+    // only while he is an NPC (patrol commander): his leadership and industry skills, as created in MyLoveForIron
+    public static final Object[][] HARTLEY_NPC_ONLY_SKILLS = {
+            {Skills.COORDINATED_MANEUVERS, 1},
+            {Skills.CREW_TRAINING, 1},
+            {Skills.OFFICER_TRAINING, 1},
+            {Skills.TACTICAL_DRILLS, 1},
+            {Skills.SUPPORT_DOCTRINE, 1},
+            {Skills.HULL_RESTORATION, 1},
+            {Skills.SENSORS, 1},
+            {Skills.CONTAINMENT_PROCEDURES, 1},
+    };
+    // his old combat build: removed from saves made before the change. Cybernetic Augmentation was briefly given in
+    // place of Gunnery Implants by mistake.
+    public static final String[] HARTLEY_OLD_SKILLS = {
+            Skills.POLARIZED_ARMOR, Skills.IMPACT_MITIGATION, Skills.FIELD_MODULATION, Skills.COMBAT_ENDURANCE,
+            Skills.CYBERNETIC_AUGMENTATION,
+    };
+    public static final int HARTLEY_LEVEL = 8;
+
+    protected static void setSkills(PersonAPI person, Object[][] skills, boolean on) {
+        for (Object[] skill : skills) {
+            person.getStats().setSkillLevel((String) skill[0], on ? ((Integer) skill[1]).floatValue() : 0f);
+        }
+    }
+
+    /**
+     * Hartley's skills for where he is: in the player's fleet only the 8 combat / Iron Shell skills; as an NPC those
+     * plus his leadership and industry skills. Called when he joins or leaves, on game load (eis_modPlugin) and when
+     * IronShellHQ gives him a patrol, so a dismissal through the officer screen is caught too.
+     */
+    public static void syncHartleySkills() {
+        PersonAPI hartley = getHartley();
+        if (hartley == null) return;
+        for (String old : HARTLEY_OLD_SKILLS) hartley.getStats().setSkillLevel(old, 0f);
+        setSkills(hartley, HARTLEY_COMBAT_SKILLS, true);
+        setSkills(hartley, HARTLEY_NPC_ONLY_SKILLS, !isHartleyInPlayerFleet());
+        hartley.getStats().setLevel(HARTLEY_LEVEL);
+    }
+
+    /** A copy of Hartley with only the skills he brings to the player's fleet, for the recruit screen's skill panel. */
+    public static PersonAPI createRecruitPreview() {
+        PersonAPI hartley = getHartley();
+        if (hartley == null) return null;
+        PersonAPI preview = Global.getFactory().createPerson();
+        preview.setFaction(hartley.getFaction().getId());
+        preview.setName(hartley.getName());
+        preview.setGender(hartley.getGender());
+        preview.setPortraitSprite(hartley.getPortraitSprite());
+        preview.setPersonality(hartley.getPersonalityAPI().getId());
+        preview.setRankId(hartley.getRankId());
+        preview.setPostId(hartley.getPostId());
+        setSkills(preview, HARTLEY_COMBAT_SKILLS, true);
+        preview.getStats().setLevel(HARTLEY_LEVEL);
+        return preview;
+    }
+
+    /**
+     * Recruited in Hell of Our Own Making ($global.eis_hoom_hartleyJoined) and still an officer in the player's fleet.
+     * Used by the Askonia civil war bonuses: EISAskoniaResolutionHartleyPatch and EISHartleyDevastationFactor.
+     */
+    public static boolean isHartleyServing() {
+        return Global.getSector().getMemoryWithoutUpdate().getBoolean("$eis_hoom_hartleyJoined") && isHartleyInPlayerFleet();
+    }
+
     /**
      * Takes Hartley off any Iron Shell patrol already in space (IronShellHQ makes him the commander and flagship captain
      * of combat patrols). Each such fleet gets a generated Iron Shell commander in his place.
@@ -165,6 +242,7 @@ public class EISHellOfOurOwnMaking extends BaseCommandPlugin {
 
         releaseHartleyFromOtherFleets();
         fleet.getFleetData().addOfficer(hartley);
+        syncHartleySkills(); // in-fleet skills only
         EISHellOfOurOwnMakingTalkTrigger.addAllIfMissing();
         Global.getSoundPlayer().playUISound(JOIN_SOUND, 1f, 1f);
         if (text != null) AddRemoveCommodity.addOfficerGainText(hartley, text);
@@ -198,8 +276,11 @@ public class EISHellOfOurOwnMaking extends BaseCommandPlugin {
             if (LEAVE_TAKES_ACHERON && acheron == null && isQuestAcheron(member) && !member.isFlagship()) acheron = member;
         }
         fleet.getFleetData().removeOfficer(hartley);
+        syncHartleySkills(); // back to his NPC skills (leadership and industry)
         if (text != null) AddRemoveCommodity.addOfficerLossText(hartley, text);
         if (acheron != null) {
+            // back with Hartley: his next combat patrol flies it again (EISAcheronPatrol)
+            Global.getSector().getMemoryWithoutUpdate().unset(EISAcheronPatrol.ACHERON_WITH_PLAYER_KEY);
             fleet.getFleetData().removeFleetMember(acheron);
             if (text != null) AddRemoveCommodity.addFleetMemberLossText(acheron, text);
         }
@@ -227,10 +308,14 @@ public class EISHellOfOurOwnMaking extends BaseCommandPlugin {
         if (fleet.getFleetData().getOfficerData(hartley) == null) {
             releaseHartleyFromOtherFleets();
             fleet.getFleetData().addOfficer(hartley);
+            syncHartleySkills(); // in-fleet skills only
             EISHellOfOurOwnMakingTalkTrigger.addAllIfMissing();
         }
         ship.setCaptain(hartley);
         fleet.getFleetData().addFleetMember(ship);
+        // the Acheron is the player's now: Hartley's combat patrol switches to the Tyrant (XIV) (EISAcheronPatrol)
+        Global.getSector().getMemoryWithoutUpdate().set(EISAcheronPatrol.ACHERON_WITH_PLAYER_KEY, true);
+        EISAcheronPatrol.removeFromPatrols();
 
         Global.getSoundPlayer().playUISound(JOIN_SOUND, 1f, 1f);
         if (text != null) AddRemoveCommodity.addFleetMemberGainText(ship.getVariant(), text);

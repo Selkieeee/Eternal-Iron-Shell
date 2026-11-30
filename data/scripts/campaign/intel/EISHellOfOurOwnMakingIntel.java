@@ -23,6 +23,9 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
  * in global memory ($global.eis_hoom_accepted, $global.eis_hoom_intelDelivered); this class only displays it.
  * While gathering intel, this intel sends one update when vanilla The Usurpers reaches DELIVER_NEWS (the player has
  * searched the debris field and found the ANDRADA files), telling the player to return to Hartley.
+ * If the Askonian civil war starts ($global.sdse_achillesDeclared, set by vanilla when the second heir declares) while
+ * the intel has not been delivered, the quest fails: the hand-in is pre-war only, and Hartley's war-time conversation
+ * (Discuss the Sindrian Diktat) takes over.
  */
 public class EISHellOfOurOwnMakingIntel extends BaseIntelPlugin {
 
@@ -37,11 +40,16 @@ public class EISHellOfOurOwnMakingIntel extends BaseIntelPlugin {
 
     public static final String UPDATE_INTEL_READY = "intelReady";
     public static final String UPDATE_COMPLETED = "completed";
+    public static final String UPDATE_FAILED = "failed";
+    // vanilla: both heirs have claimed and the civil war has started
+    public static final String WAR_STARTED_KEY = "$sdse_achillesDeclared";
 
     public enum Stage {
         GATHER_INTEL,
         INTEL_DELIVERED,
         COMPLETED,
+        FAILED, // the war started before the intel was delivered; added last so saved stages keep their names
+        WITHDRAWN, // the player destroyed the EIS Acheron in Hartley's patrol (EISAcheronPatrol); added last for the same reason
     }
 
     protected Stage stage = Stage.GATHER_INTEL;
@@ -104,15 +112,36 @@ public class EISHellOfOurOwnMakingIntel extends BaseIntelPlugin {
 
     /**
      * INTEL_DELIVERED changes silently: the handover and Hartley's offer happen in the same conversation, which ends
-     * with COMPLETED. COMPLETED sends the final update and ends the intel.
+     * with COMPLETED. COMPLETED sends the final update and ends the intel. FAILED (the war started first) does the same
+     * and is final: a later join offer accepted or declined during the war does not turn it into COMPLETED.
      */
     public void setStage(Stage stage, TextPanelAPI text) {
         if (this.stage == stage) return;
+        if (this.stage == Stage.FAILED || this.stage == Stage.WITHDRAWN) return;
         this.stage = stage;
         if (stage == Stage.COMPLETED) {
             sendUpdate(UPDATE_COMPLETED, text);
             endAfterDelay();
+        } else if (stage == Stage.FAILED || stage == Stage.WITHDRAWN) {
+            if (text != null) sendUpdate(UPDATE_FAILED, text);
+            else sendUpdateIfPlayerHasIntel(UPDATE_FAILED, false);
+            endAfterDelay();
         }
+    }
+
+    /**
+     * The player destroyed the EIS Acheron in Hartley's patrol (EISAcheronPatrol): a running quest (intel not yet
+     * handed in, or handed in without the offer settled) fails. Nothing if the quest isn't running.
+     */
+    public static void withdrawSupport() {
+        EISHellOfOurOwnMakingIntel intel = get();
+        if (intel == null || intel.isEnding() || intel.isEnded()) return;
+        if (intel.stage != Stage.GATHER_INTEL && intel.stage != Stage.INTEL_DELIVERED) return;
+        intel.setStage(Stage.WITHDRAWN, null);
+    }
+
+    public static boolean isWarStarted() {
+        return Global.getSector().getMemoryWithoutUpdate().getBoolean(WAR_STARTED_KEY);
     }
 
     protected PersonAPI getHartley() {
@@ -121,6 +150,10 @@ public class EISHellOfOurOwnMakingIntel extends BaseIntelPlugin {
 
     @Override
     protected void advanceImpl(float amount) {
+        if (stage == Stage.GATHER_INTEL && isWarStarted()) {
+            setStage(Stage.FAILED, null);
+            return;
+        }
         if (stage == Stage.GATHER_INTEL && !sentIntelReadyUpdate && isIntelReady()) {
             sentIntelReadyUpdate = true;
             sendUpdateIfPlayerHasIntel(UPDATE_INTEL_READY, false);
@@ -130,12 +163,17 @@ public class EISHellOfOurOwnMakingIntel extends BaseIntelPlugin {
     @Override
     protected String getName() {
         if (stage == Stage.COMPLETED) return "Hell of Our Own Making - Completed";
+        if (stage == Stage.FAILED || stage == Stage.WITHDRAWN) return "Hell of Our Own Making - Failed";
         return "Hell of Our Own Making";
     }
 
     @Override
     protected void addBulletPoints(TooltipMakerAPI info, ListInfoMode mode, boolean isUpdate, Color tc, float initPad) {
-        if (stage == Stage.COMPLETED) {
+        if (stage == Stage.WITHDRAWN) {
+            info.addPara("Hartley has pulled his support.", tc, initPad);
+        } else if (stage == Stage.FAILED) {
+            info.addPara("There is open war in the Askonia system. Your intel is no longer necessary.", tc, initPad);
+        } else if (stage == Stage.COMPLETED) {
             if (isHartleyJoined()) {
                 info.addPara("Hartley has joined your fleet.", tc, initPad);
             } else {
@@ -157,6 +195,19 @@ public class EISHellOfOurOwnMakingIntel extends BaseIntelPlugin {
         FactionAPI faction = Global.getSector().getFaction(FACTION_ID);
         if (hartley != null && faction != null) {
             info.addImages(width, 128, opad, opad, hartley.getPortraitSprite(), faction.getCrest());
+        }
+
+        if (stage == Stage.WITHDRAWN) {
+            info.addPara("Hostile actions in the Naraka system have caused Hartley's support for your mission to be "
+                    + "withdrawn.", opad);
+            addBulletPoints(info, ListInfoMode.IN_DESC);
+            return;
+        }
+        if (stage == Stage.FAILED) {
+            info.addPara("Commissioner Hartley tasked you with gathering intel on the Sindrian Diktat. You failed to "
+                    + "deliver it before open conflict erupted, but he may still be of help in the conflict.", opad);
+            addBulletPoints(info, ListInfoMode.IN_DESC);
+            return;
         }
 
         info.addPara("Commissioner Hartley of Iron Shell has asked you to gather intel of the current state of the "

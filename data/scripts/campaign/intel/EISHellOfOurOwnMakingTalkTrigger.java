@@ -6,6 +6,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
 import com.fs.starfarer.api.impl.campaign.rulecmd.EISHellOfOurOwnMaking;
 import com.fs.starfarer.api.util.Misc;
 
@@ -19,6 +20,8 @@ import com.fs.starfarer.api.util.Misc;
 public abstract class EISHellOfOurOwnMakingTalkTrigger implements EveryFrameScript {
 
     public static final float DELAY_DAYS = 1f;
+    // music while the talk is open, as the shuttle visits (rules.csv PlayCustomMusic music_ironshell_market_neutral)
+    public static final String TALK_MUSIC = "music_ironshell_market_neutral";
 
     protected boolean startSeen = false;
     protected long startSeenTimestamp = 0L;
@@ -73,9 +76,16 @@ public abstract class EISHellOfOurOwnMakingTalkTrigger implements EveryFrameScri
         if (!canShowDialog()) return;
 
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        // The dialog's target is the player fleet, and opening it starts that target's encounter music, which replaces
+        // a PlayCustomMusic made while the dialog is being set up (the initial trigger's row). Vanilla's way to pick a
+        // dialog's music from the start is $musicSetId in the target's memory (MusicPlayerPluginImpl.
+        // getEncounterMusicSetId, BaseHubMission.setMusic); expiry 0 keeps it until the dialog closes and time resumes.
+        playerFleet.getMemoryWithoutUpdate().set(MusicPlayerPluginImpl.MUSIC_SET_MEM_KEY, TALK_MUSIC, 0f);
         if (Misc.showRuleDialog(playerFleet, getInitialTrigger())) {
             mem.set(getShownKey(), true);
             done = true;
+        } else {
+            playerFleet.getMemoryWithoutUpdate().unset(MusicPlayerPluginImpl.MUSIC_SET_MEM_KEY);
         }
     }
 

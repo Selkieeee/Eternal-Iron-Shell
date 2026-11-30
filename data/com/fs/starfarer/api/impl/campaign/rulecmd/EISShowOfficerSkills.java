@@ -51,6 +51,13 @@ public class EISShowOfficerSkills extends BaseCommandPlugin {
             person.setPersonality(Personalities.RECKLESS);
         }
 
+        // Hartley: only the 8 skills he brings to the player's fleet, not his NPC leadership and industry skills.
+        // Shown from a copy so the NPC himself keeps his build until he actually joins.
+        if (EISHellOfOurOwnMaking.HARTLEY_ID.equals(personId)) {
+            PersonAPI preview = EISHellOfOurOwnMaking.createRecruitPreview();
+            if (preview != null) person = preview;
+        }
+
         TextPanelAPI text = dialog.getTextPanel();
         text.addSkillPanel(person, false);
 

@@ -36,6 +36,7 @@ import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Pair;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import static data.scripts.eis_lib.PlayerHasHowManySmods;
+import data.scripts.campaign.EISAcheronPatrol;
 import java.awt.Color;
 
 
@@ -379,6 +380,7 @@ public class IronShellHQ extends BaseIndustry implements RouteFleetSpawner, Flee
                         newFlagship.setCaptain(Global.getSector().getImportantPeople().getPerson("eiskimquy"));
                         fleet.setCommander(Global.getSector().getImportantPeople().getPerson("eiskimquy"));
                         newFlagship.getRepairTracker().setCR(newFlagship.getRepairTracker().getMaxCR());
+                        addKimIllustrious(fleet);
                         fleet.getFleetData().sort();
                         fleet.forceSync();
                         /*fleet.setCommander(Global.getSector().getImportantPeople().getPerson("eiskimquy"));
@@ -390,13 +392,16 @@ public class IronShellHQ extends BaseIndustry implements RouteFleetSpawner, Flee
                 if (type == PatrolType.COMBAT) {
                     if (!"eisdarren".equals(fleet.getCommander().getId())) {
                         // Hartley leads combat patrols, except while he serves in the player's fleet (Hell of Our Own Making):
-                        // then the patrol keeps the Tyrant flagship under its own generated commander.
+                        // then the patrol keeps its flagship under its own generated commander.
                         PersonAPI patrolCommander = EISHellOfOurOwnMaking.isHartleyInPlayerFleet()
                                 ? fleet.getCommander()
                                 : Global.getSector().getImportantPeople().getPerson("eisdarren");
+                        // his NPC skills, in case he was dismissed from the player's fleet through the officer screen
+                        if (!EISHellOfOurOwnMaking.isHartleyInPlayerFleet()) EISHellOfOurOwnMaking.syncHartleySkills();
                         FleetMemberAPI currFlag = fleet.getFlagship();
                         currFlag.setFlagship(false);
-                        FleetMemberAPI newFlagship = Global.getFactory().createFleetMember(FleetMemberType.SHIP, Global.getSettings().getVariant("eis_tyrant_standard").clone());
+                        // the EIS Acheron while it is with Hartley, otherwise the Tyrant (XIV) (EISAcheronPatrol)
+                        FleetMemberAPI newFlagship = EISAcheronPatrol.createPatrolFlagship();
                         fleet.getFleetData().addFleetMember(newFlagship);
                         fleet.getFleetData().removeFleetMember(currFlag);
                         fleet.getFleetData().setFlagship(newFlagship);
@@ -408,6 +413,7 @@ public class IronShellHQ extends BaseIndustry implements RouteFleetSpawner, Flee
                         newFlagship.getRepairTracker().setCR(newFlagship.getRepairTracker().getMaxCR());
                         fleet.getFleetData().sort();
                         fleet.forceSync();
+                        EISAcheronPatrol.watchPatrol(fleet);
                         /*ShipVariantAPI v = Global.getSettings().getVariant("eis_tyrant_standard");
                         ShipVariantAPI memberVariant = v.clone();
                         //memberVariant.setSource(VariantSource.REFIT);
@@ -436,6 +442,19 @@ public class IronShellHQ extends BaseIndustry implements RouteFleetSpawner, Flee
 		return fleet;
 	}
 	
+	// Kim's heavy patrol always has an Illustrious (XIV) alongside her Legion (XIV) flagship.
+	public static final String KIM_ILLUSTRIOUS_VARIANT = "eis_illustrious_Standard";
+
+	/** Adds an Illustrious (XIV) to Kim's fleet unless the generated fleet already has one. */
+	protected static void addKimIllustrious(CampaignFleetAPI fleet) {
+		for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+			if (member.getHullSpec() != null && "eis_illustrious".equals(member.getHullSpec().getBaseHullId())) return;
+		}
+		FleetMemberAPI illustrious = Global.getFactory().createFleetMember(FleetMemberType.SHIP, Global.getSettings().getVariant(KIM_ILLUSTRIOUS_VARIANT).clone());
+		fleet.getFleetData().addFleetMember(illustrious);
+		illustrious.getRepairTracker().setCR(illustrious.getRepairTracker().getMaxCR());
+	}
+
 	public String getRouteSourceId() {
 		return getMarket().getId() + "_" + "ironsentinel";
 	}

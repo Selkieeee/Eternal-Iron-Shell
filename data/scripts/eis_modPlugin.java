@@ -443,6 +443,10 @@ public class eis_modPlugin extends BaseModPlugin {
         Global.getSector().addTransientScript(new data.scripts.campaign.econ.eis_NanoforgeQualityShare());
         // While commissioned with Iron Shell or the Hegemony, the other one sends no punitive expeditions (vanilla already skips the commission faction).
         Global.getSector().addTransientScript(new data.scripts.campaign.eis_PartnerPunitiveExpeditionBlock());
+        // Hartley's skills for where he is (in-fleet build or NPC build); also updates saves made before his new build.
+        com.fs.starfarer.api.impl.campaign.rulecmd.EISHellOfOurOwnMaking.syncHartleySkills();
+        // Askonian civil war: +8 devastation a month while Hartley serves in the player's fleet (its own factor row).
+        Global.getSector().addTransientScript(new data.scripts.campaign.intel.EISHartleyDevastationFactorAdder());
         if (newGame) {
             if (IRONSTANDSETERNAL.equals(eis_nex.getPlayerFactionIdNGC())) {
                 for (int i = 0; i < Global.getSector().getPlayerFleet().getFleetData().getOfficersCopy().size(); i++) {

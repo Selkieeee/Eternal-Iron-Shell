@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.EveryFrameWeaponEffectPlugin;
 import com.fs.starfarer.api.combat.OnFireEffectPlugin;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import data.scripts.eis_lib;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lwjgl.util.vector.Vector2f;
@@ -382,14 +383,16 @@ public class eis_BarrettaOnFireEffect implements EveryFrameWeaponEffectPlugin,On
             //Ticks down the counter
             counter--;
 
-            //Gets a velocity for the particle
             float arcPoint = MathUtils.getRandomNumberInRange(trueArcFacing - (arc / 2f), trueArcFacing + (arc / 2f));
-            Vector2f velocity = MathUtils.getPointOnCircumference(weapon.getShip().getVelocity(), MathUtils.getRandomNumberInRange(velocityMin, velocityMax),
-                    arcPoint);
 
             //Gets a spawn location in the cone, depending on our offsetMin/Max
             Vector2f spawnLocation = MathUtils.getPointOnCircumference(trueCenterLocation, MathUtils.getRandomNumberInRange(offsetMin, offsetMax),
                     arcPoint);
+
+            //Gets a velocity for the particle: the velocity of its spawn point on the ship (movement and turning,
+            //eis_lib.getPointVelocity) plus its own speed along the cone
+            Vector2f velocity = MathUtils.getPointOnCircumference(eis_lib.getPointVelocity(weapon.getShip(), spawnLocation),
+                    MathUtils.getRandomNumberInRange(velocityMin, velocityMax), arcPoint);
 
             //Gets our duration
             float duration = MathUtils.getRandomNumberInRange(durationMin, durationMax);

@@ -3,6 +3,7 @@ package data.scripts.weapons;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.EveryFrameWeaponEffectPlugin;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import data.scripts.eis_lib;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lwjgl.util.vector.Vector2f;
@@ -66,8 +67,10 @@ public class eis_DurandalMuzzleBurst implements EveryFrameWeaponEffectPlugin {
 
         for (int i = 0; i < PARTICLES_PER_BURST; i++) {
             float arcPoint = MathUtils.getRandomNumberInRange(arcFacing - BURST_ARC / 2f, arcFacing + BURST_ARC / 2f);
-            Vector2f velocity = MathUtils.getPointOnCircumference(weapon.getShip().getVelocity(), MathUtils.getRandomNumberInRange(VELOCITY_MIN, VELOCITY_MAX), arcPoint);
             Vector2f location = MathUtils.getPointOnCircumference(center, MathUtils.getRandomNumberInRange(OFFSET_MIN, OFFSET_MAX), arcPoint);
+            // the velocity of the spawn point on the ship (movement and turning), plus the particle's own speed
+            Vector2f velocity = MathUtils.getPointOnCircumference(eis_lib.getPointVelocity(weapon.getShip(), location),
+                    MathUtils.getRandomNumberInRange(VELOCITY_MIN, VELOCITY_MAX), arcPoint);
             float size = MathUtils.getRandomNumberInRange(SIZE_MIN, SIZE_MAX);
             float duration = MathUtils.getRandomNumberInRange(DURATION_MIN, DURATION_MAX);
             engine.addSmoothParticle(location, velocity, size, 1f, duration, COLOR);

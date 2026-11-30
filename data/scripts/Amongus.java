@@ -17,6 +17,8 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.ColonyPlayerHostileActListener;
 import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetFactoryV3;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
@@ -120,6 +122,7 @@ public class Amongus implements ColonyPlayerHostileActListener {
             if (fleet == null || fleet.isEmpty()) return;
             fleet.setFaction("ironshell", true);
             fleet.getFlagship().setCaptain(commander);
+            if (Hardspawn) forceAvaFlagship(fleet, commander);
             fleet.setNoFactionInName(true);
             fleet.setName("Aranitia");
             //fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_PIRATE, true);
@@ -134,6 +137,30 @@ public class Amongus implements ColonyPlayerHostileActListener {
             Global.getSector().doHyperspaceTransition(fleet, fleet, new JumpDestination(token, null));
             Misc.giveStandardReturnToSourceAssignments(fleet, false);
     }
+    // Ava's own fleet (Hardspawn) always flies this as her flagship, even when params.maxShipSize keeps the rest of the
+    // fleet below capital size.
+    public static final String AVA_FLAGSHIP_VARIANT = "eis_dauntless_Elite";
+
+    /** Replaces the generated flagship with a Dauntless (XIV) captained by Ava, the same way Kim's Legion (XIV) is set in IronShellHQ. */
+    public static void forceAvaFlagship(CampaignFleetAPI fleet, PersonAPI ava) {
+        FleetMemberAPI currFlag = fleet.getFlagship();
+        if (currFlag != null && currFlag.getHullSpec() != null && "eis_dauntless".equals(currFlag.getHullSpec().getBaseHullId())) return;
+        FleetMemberAPI newFlagship = Global.getFactory().createFleetMember(FleetMemberType.SHIP, Global.getSettings().getVariant(AVA_FLAGSHIP_VARIANT).clone());
+        fleet.getFleetData().addFleetMember(newFlagship);
+        if (currFlag != null) {
+            currFlag.setFlagship(false);
+            currFlag.setCaptain(null);
+            fleet.getFleetData().removeFleetMember(currFlag);
+        }
+        fleet.getFleetData().setFlagship(newFlagship);
+        newFlagship.setFlagship(true);
+        newFlagship.setCaptain(ava);
+        fleet.setCommander(ava);
+        newFlagship.getRepairTracker().setCR(newFlagship.getRepairTracker().getMaxCR());
+        fleet.getFleetData().sort();
+        fleet.forceSync();
+    }
+
     public static PersonAPI generateava() {
             PersonAPI coffeemom = Global.getSector().getFaction("ironshell").createRandomPerson(FullName.Gender.FEMALE);
             coffeemom.setId("eisava");
