@@ -1,7 +1,7 @@
 {
 	"eis_ironshell":{
 		"eis_greaterhegemony":"Greater Hegemony",
-		"eis_greaterhegemony_annul":"Your actions have consequences. Recent hostilities against the Greater Hegemony have caused your commission to be annulled.",
+		"eis_greaterhegemony_annul":"Recent hostilities against the Greater Hegemony have caused your commission to be annulled.",
 		
 		"eis_RAFTitle":"Rapid Ammo Feeder",
 		"eis_RAFText1":"%s Increases rate of fire and reload speed of non-missile weapons by %s",

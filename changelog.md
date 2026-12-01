@@ -1,3 +1,10 @@
+2.1.2
+Fixed the survival mode valorous start being overwritten by the main menu mission reward version
+(main menu mission custom starts are still nex only)
+(nex only) Main menu mission reward valorous now appears alongside the old base, dmodded version when unlocked rather than replacing it
+Hanan Pacha now only gets irradiated once on game load (was being re-applied when removed via other mods)
+Fixed a few other minor bugs
+
 2.1.1
 New ship! Get the Acheron and recruit Hartley through some new interactions with the Diktat questline. Start it after getting Hartley as a contact with 50 rep.
 

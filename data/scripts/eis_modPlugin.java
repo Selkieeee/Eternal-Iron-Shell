@@ -5,6 +5,11 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.TextPanelAPI;
+import com.fs.starfarer.api.impl.campaign.CoreReputationPlugin.CustomRepImpact;
+import com.fs.starfarer.api.impl.campaign.CoreReputationPlugin.RepActionEnvelope;
+import com.fs.starfarer.api.impl.campaign.CoreReputationPlugin.RepActions;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.NascentGravityWellAPI;
@@ -63,6 +68,10 @@ public class eis_modPlugin extends BaseModPlugin {
     public static boolean haveArma = Global.getSettings().getModManager().isModEnabled("armaa");
 
     public static final String IRONSTANDSETERNAL = "ironshell";
+    // set once Hanan Pacha has had its one-time Irradiated condition (onGameLoad)
+    public static final String HANAN_PACHA_IRRADIATED_KEY = "$eis_hananPachaIrradiated";
+    // set once Chitagupta has had its one-time Substance Abuse brewery (onGameLoad)
+    public static final String CHITAGUPTA_BREWERY_KEY = "$eis_chitaguptaBrewery";
     // The Hegemony and Iron Shell never drop below this with each other (75 = Cooperative). See enforceHegemonyMinRel.
     public static final float HEGEMONY_MIN_REL = 0.75f;
     private static final String MOD_ID = "selkie_eis";
@@ -369,6 +378,11 @@ public class eis_modPlugin extends BaseModPlugin {
             //}
             Global.getSettings().resetCached();
             // Finishing these missions unlocks extra Iron Shell super ship starts in Nexerelin (nothing to unlock without it).
+            // 'Hot Coffee': the Valorous with an S-modded Aquila Reactor, next to the default handicapped one
+            // (eis_valorous_standard_start). Both are plain variants; nothing is changed on the ship at game start.
+            if (Global.getSettings().getMissionScore("eis_queens") > 0) {
+                eis_nex.unlockSuperStartFleet("eis_valorous_bond_start");
+            }
             if (Global.getSettings().getMissionScore("eis_traitors") > 0) {
                 eis_nex.unlockSuperStartFleet("eis_indomitable_missile", "eis_flagellator_standard", "eis_vanguard_xiv_elite2");
             }
@@ -458,23 +472,9 @@ public class eis_modPlugin extends BaseModPlugin {
                     //Global.getSector().getPlayerFleet().getFleetData().getOfficersCopy().get(i).getPerson().getStats().setLevel(2);
                     Global.getSector().getPlayerFleet().getFleetData().getOfficersCopy().get(i).getPerson().getStats().setSkillLevel("eis_xiv", 1);
                 }
-                if ("eis_valorous".equals(Global.getSector().getPlayerFleet().getFlagship().getHullSpec().getBaseHullId())) { //This includes skinned Valorous.. surprisingly...
-                    if (Global.getSettings().getMissionScore("eis_queens") > 0) {
-                        Global.getSector().getPlayerFleet().getFlagship().setVariant(Global.getSettings().getVariant("eis_valorous_bond"), false, false);
-                        Global.getSector().getPlayerFleet().getFlagship().getVariant().setSource(VariantSource.REFIT);
-                    } else {
-                        ShipVariantAPI PlayerVariant = Global.getSector().getPlayerFleet().getFlagship().getVariant();
-                        PlayerVariant.removeSuppressedMod(HullMods.FRAGILE_SUBSYSTEMS);
-                        PlayerVariant.addPermaMod(HullMods.FRAGILE_SUBSYSTEMS);
-                        PlayerVariant.removeSuppressedMod(HullMods.FAULTY_GRID);
-                        PlayerVariant.addPermaMod(HullMods.FAULTY_GRID);
-                        PlayerVariant.removeSuppressedMod(HullMods.DEGRADED_ENGINES);
-                        PlayerVariant.addPermaMod(HullMods.DEGRADED_ENGINES);
-                        PlayerVariant.clearSlot("WS0002");
-                        PlayerVariant.clearSlot("WS 001");
-                        Global.getSector().getPlayerFleet().getFlagship().getVariant().setSource(VariantSource.REFIT);
-                    }
-                }
+                // The Valorous super starts need nothing here any more: eis_valorous_standard_start has the handicap
+                // (3 d-mods, two slots empty) and eis_valorous_bond_start ('Hot Coffee') the S-modded Aquila in the variant.
+                // The old block swapped any Valorous flagship, which also caught the derelict solo start.
                 if ("wolf_hegemony_Assault".equals(Global.getSector().getPlayerFleet().getFlagship().getVariant().getHullVariantId())) {
                     Global.getSector().getPlayerFleet().getFlagship().getVariant().addPermaMod("eis_aquila", true);
                     Global.getSector().getPlayerFleet().getFlagship().getVariant().addPermaMod("eis_avaritia", true);
@@ -590,7 +590,13 @@ public class eis_modPlugin extends BaseModPlugin {
         }
         
         if (eis_nex.isCorvusMode()) {
-            if (Global.getSector().getEntityById("hanan_pacha") != null && Global.getSector().getEntityById("hanan_pacha").getMarket() != null && !Global.getSector().getEntityById("hanan_pacha").getMarket().hasCondition(Conditions.IRRADIATED)) {Global.getSector().getEntityById("hanan_pacha").getMarket().addCondition(Conditions.IRRADIATED);}
+            // Hanan Pacha is made Irradiated once, when a new game starts, so a condition removed later (terraforming
+            // mods) stays removed. Saves from before this change had it re-added on every load, so they only get the
+            // flag: if the condition is missing there, the player removed it.
+            if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(HANAN_PACHA_IRRADIATED_KEY)) {
+                if (newGame && Global.getSector().getEntityById("hanan_pacha") != null && Global.getSector().getEntityById("hanan_pacha").getMarket() != null && !Global.getSector().getEntityById("hanan_pacha").getMarket().hasCondition(Conditions.IRRADIATED)) {Global.getSector().getEntityById("hanan_pacha").getMarket().addCondition(Conditions.IRRADIATED);}
+                Global.getSector().getMemoryWithoutUpdate().set(HANAN_PACHA_IRRADIATED_KEY, true);
+            }
             Global.getSector().getFaction(IRONSTANDSETERNAL).removeKnownHullMod("eis_avaritia");
             Global.getSector().getFaction(IRONSTANDSETERNAL).removeKnownHullMod("eis_damperhull");
             Global.getSector().getFaction(IRONSTANDSETERNAL).removeKnownHullMod("eis_justatip");
@@ -620,9 +626,17 @@ public class eis_modPlugin extends BaseModPlugin {
         //Substance Abuse compatibility
         if (Global.getSettings().getModManager().isModEnabled("alcoholism")) {
             Global.getSector().getFaction(IRONSTANDSETERNAL).getMemoryWithoutUpdate().set("$alcoholism_faction_alcohol_types", new String[]{"alcoholism_stout"});
-            if (Global.getSettings().getIndustrySpec("alcohol_brewery") != null && Global.getSector().getEntityById("eis_chitagupta") != null && Global.getSector().getEntityById("eis_chitagupta").getMarket() != null && !Global.getSector().getEntityById("eis_chitagupta").getMarket().hasIndustry("alcohol_brewery")) {
-                Global.getSector().getEntityById("eis_chitagupta").getMarket().addIndustry("alcohol_brewery");
-                Global.getSector().getEntityById("eis_chitagupta").getMarket().getIndustry("alcohol_brewery").setSpecialItem(new SpecialItemData("alcoholism_stout_item", null));
+            // Chitagupta's brewery is given once, while Iron Shell owns the planet. The flag is set when it is added or found
+            // already there, so a brewery the player removes after taking Chitagupta stays removed (it used to come back
+            // on every load, whoever owned the planet).
+            MarketAPI chitagupta = Global.getSector().getEntityById("eis_chitagupta") != null ? Global.getSector().getEntityById("eis_chitagupta").getMarket() : null;
+            if (!Global.getSector().getMemoryWithoutUpdate().getBoolean(CHITAGUPTA_BREWERY_KEY) && Global.getSettings().getIndustrySpec("alcohol_brewery") != null
+                    && chitagupta != null && IRONSTANDSETERNAL.equals(chitagupta.getFactionId())) {
+                if (!chitagupta.hasIndustry("alcohol_brewery")) {
+                    chitagupta.addIndustry("alcohol_brewery");
+                    chitagupta.getIndustry("alcohol_brewery").setSpecialItem(new SpecialItemData("alcoholism_stout_item", null));
+                }
+                Global.getSector().getMemoryWithoutUpdate().set(CHITAGUPTA_BREWERY_KEY, true);
             }
         }
         
@@ -856,8 +870,12 @@ public class eis_modPlugin extends BaseModPlugin {
             Maybe?*/
         }
         
+        // true while the annul block applies its drop to the other faction (see below), so that change is not handled again
+        private static boolean applyingOtherFactionDrop = false;
+
         @Override
         public void reportPlayerReputationChange(String factionId, float delta) {
+            if (applyingOtherFactionDrop) return;
             if (("hegemony".equals(factionId) || IRONSTANDSETERNAL.equals(factionId)) && (Misc.getCommissionFactionId() != null && (Misc.getCommissionFactionId().equals(IRONSTANDSETERNAL) || Misc.getCommissionFactionId().equals("hegemony"))) && !eis_nex.isRandomRelationships()) {
                 if ((Global.getSector().getFaction("hegemony").getRelToPlayer().getRel() <= 0.251f || Global.getSector().getFaction("ironshell").getRelToPlayer().getRel() <= 0.251f) && delta <= -0.36f) {
                     List<IntelInfoPlugin> intels =  Global.getSector().getIntelManager().getIntel(FactionCommissionIntel.class);
@@ -872,8 +890,22 @@ public class eis_modPlugin extends BaseModPlugin {
                                 Global.getSector().getCampaignUI().getCurrentInteractionDialog().getTextPanel().addPara(Global.getSettings().getString("eis_ironshell", "eis_greaterhegemony_annul"), Misc.getNegativeHighlightColor());
                                 Global.getSector().getIntelManager().addIntelToTextPanel(commissionIntel, Global.getSector().getCampaignUI().getCurrentInteractionDialog().getTextPanel());
                             }
-                            Global.getSector().getFaction("hegemony").adjustRelationship("player", delta, RepLevel.VENGEFUL);
-                            Global.getSector().getFaction(IRONSTANDSETERNAL).adjustRelationship("player", delta, RepLevel.VENGEFUL);
+                            // The same drop for the OTHER of the two only (the faction that caused it already took it), as a
+                            // normal reputation change so the player sees it: the "relationship reduced" line in the open
+                            // dialog, or a campaign message. adjustPlayerReputation reports back to this listener, so the
+                            // guard keeps it from bouncing between the two factions.
+                            String otherFactionId = "hegemony".equals(factionId) ? IRONSTANDSETERNAL : "hegemony";
+                            CustomRepImpact otherImpact = new CustomRepImpact();
+                            otherImpact.delta = delta;
+                            otherImpact.limit = RepLevel.VENGEFUL;
+                            InteractionDialogAPI openDialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
+                            TextPanelAPI otherText = openDialog != null ? openDialog.getTextPanel() : null;
+                            applyingOtherFactionDrop = true;
+                            try {
+                                Global.getSector().adjustPlayerReputation(new RepActionEnvelope(RepActions.CUSTOM, otherImpact, otherText, true), otherFactionId);
+                            } finally {
+                                applyingOtherFactionDrop = false;
+                            }
                             if (delta < 0f) {
                                 Global.getSector().getFaction(IRONSTANDSETERNAL).adjustRelationship("hegemony", -delta);
                                 Global.getSector().getFaction("hegemony").adjustRelationship(IRONSTANDSETERNAL, -delta);
@@ -912,7 +944,8 @@ public class eis_modPlugin extends BaseModPlugin {
     public void onNewGameAfterTimePass() {
         if (!eis_nex.isRandomRelationships() && Global.getSector().getPlayerFaction().getRelationship(IRONSTANDSETERNAL) >= -0.05f && Global.getSector().getPlayerFaction().getRelationship(IRONSTANDSETERNAL) <= 0.05f) {
             Global.getSector().getFaction(IRONSTANDSETERNAL).setRelationship(Factions.PLAYER, Global.getSector().getPlayerFaction().getRelationship(Factions.HEGEMONY));
-            if (Misc.getCommissionFactionId() != null && !"player".equals(Misc.getCommissionFactionId())) {Global.getSector().getFaction(IRONSTANDSETERNAL).setRelationship(Misc.getCommissionFactionId(), Global.getSector().getPlayerFaction().getRelationship(Factions.HEGEMONY));}
+            // (Removed: a second line set Iron Shell's relationship with the player's commission faction to the player's
+            // standing with the Hegemony, e.g. a Persean League commission made Iron Shell friendly with the League.)
         }
     }
 }

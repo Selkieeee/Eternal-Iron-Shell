@@ -134,7 +134,7 @@
 	],
 	
     "startShipsSuper":[
-		["eis_valorous_standard"],
+		["eis_valorous_standard_start"],	# handicapped Valorous (3 d-mods, two slots empty); 'Hot Coffee' adds eis_valorous_bond_start (eis_modPlugin.onApplicationLoad)
 		#["eis_flagellator_elite_brother","eis_flagellator_elite_brother","eis_flagellator_elite_brother"],
 	],
 

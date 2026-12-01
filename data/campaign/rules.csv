@@ -2448,16 +2448,9 @@ SetTextHighlightColors highlight
 SetTextHighlights Wolf",,,,idk what this does tbh
 eis_nex_NGCPickStartingSuperShip,ExerelinNGCStep4Plus,"$option == nex_NGCFleetSuper
 $playerFaction == ironshell
-EIS_HasMissionScore eis_queens 1
-EIS_HasVariants SUPER eis_valorous_standard","AddText ""Your ship starts with a built-in modification of the Aquila Reactor Protocol for completing 'Hot Coffee.'""
+EIS_HasVariants SUPER eis_valorous_bond_start","AddText ""Your ship starts with a built-in modification of the Aquila Reactor Protocol for completing 'Hot Coffee.'""
 SetTextHighlightColors good good good highlight highlight
-SetTextHighlights Aquila Reactor Protocol Hot Coffee",,,,idk what this does tbh
-eis_nex_NGCPickStartingSuperShipb,ExerelinNGCStep4Plus,"$option == nex_NGCFleetSuper
-$playerFaction == ironshell
-!EIS_HasMissionScore eis_queens 1
-EIS_HasVariants SUPER eis_valorous_standard","AddText ""Are you sure? You haven't finished 'Hot Coffee' and your starting ship will be handicapped for not doing so. You can start the mission in the main menu.""
-SetTextHighlightColors bad bad highlight
-SetTextHighlights Hot Coffee handicapped",,,,idk what this does tbh
+SetTextHighlights Aquila Reactor Protocol Hot Coffee",,,"Changed (user): 'Hot Coffee' now unlocks its own super start, eis_valorous_bond_start (S-modded Aquila in the variant, eis_modPlugin.onApplicationLoad); this text shows when that start is picked. The ship is no longer swapped at game start.",idk what this does tbh
 eis_nex_NGCPickStartingSuperShip2,ExerelinNGCStep4Plus,"$option == nex_NGCFleetSuper
 $playerFaction == ironshell
 EIS_HasMissionScore eis_traitors 1

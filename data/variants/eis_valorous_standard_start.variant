@@ -1,0 +1,45 @@
+{
+    "displayName": "Standard",
+    "fluxCapacitors": 10,
+    "fluxVents": 10,
+    "hullId": "eis_valorous",
+    "goalVariant": false,
+    "hullMods": [
+        "hardened_subsystems",
+        "fluxcoil",
+        "fragile_subsystems",
+        "faulty_grid",
+        "degraded_engines",
+    ],
+    "permaMods": [
+        "fragile_subsystems",
+        "faulty_grid",
+        "degraded_engines",
+    ],
+    "sMods": [],
+    "variantId": "eis_valorous_standard_start",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "heavymortar",
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "lightdualac",
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS 001": "vulcan",
+            }
+        },
+    ],
+    "wings": []
+}
