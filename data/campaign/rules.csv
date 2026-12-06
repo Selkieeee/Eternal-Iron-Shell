@@ -961,9 +961,11 @@ She continues in her regular voice, ""You can cede the colony later, but there i
 ,,,,,,,
 # Hartley Dialogue,,,,,,,N
 Hartley_askForCommissionOpt,PopulateOptions,"$id == eisdarren score:100
-!Commission hasFactionCommission",,,"20:cmsn_askCommission:""I'd like to be commissioned by $theFaction""",,B
+$personFaction.id != player
+!Commission hasFactionCommission",,,"20:cmsn_askCommission:""I'd like to be commissioned by $theFaction""","Hidden while Hartley's own faction is the player's: FleetData.addOfficer makes it so, and it stays that way if he is dismissed from the fleet screen. Commission hasFactionCommission checks the person's faction, so the ask option showed even with an Iron Shell commission.",B
 Hartley_resignCommissionOpt,PopulateOptions,"$id == eisdarren score:100
-Commission hasFactionCommission",,,"20:cmsn_resignCommission:""I'd like to resign my $faction commission""",,B
+$personFaction.id != player
+Commission hasFactionCommission",,,"20:cmsn_resignCommission:""I'd like to resign my $faction commission""","Hidden while Hartley's own faction is the player's: FleetData.addOfficer makes it so, and it stays that way if he is dismissed from the fleet screen. Commission hasFactionCommission checks the person's faction, so the ask option showed even with an Iron Shell commission.",B
 HartleyTax_turnInOption,PopulateOptions,"$id == eisdarren score:100
 $faction.id == ironshell",FireBest TaxesFile,,"11:EISTax_startTurnIn:""I'd like to file my quarterly taxes...""",,B
 HartleyTax_disableTurnInOption,TaxesFile,$id == eisdarren score:100,"SetTooltip EISTax_startTurnIn ""Does it look like I want to do your taxes? Bother someone else.""

@@ -22,7 +22,10 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.econ.Industry;
+import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.AdminData;
+import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.characters.OfficerDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
@@ -459,6 +462,8 @@ public class eis_modPlugin extends BaseModPlugin {
         Global.getSector().addTransientScript(new data.scripts.campaign.eis_PartnerPunitiveExpeditionBlock());
         // Hartley's skills for where he is (in-fleet build or NPC build); also updates saves made before his new build.
         com.fs.starfarer.api.impl.campaign.rulecmd.EISHellOfOurOwnMaking.syncHartleySkills();
+        // Hartley back to Iron Shell if he left the player's fleet (recruiting him made him player faction).
+        com.fs.starfarer.api.impl.campaign.rulecmd.EISHellOfOurOwnMaking.restoreHartleyFaction();
         // Askonian civil war: +8 devastation a month while Hartley serves in the player's fleet (its own factor row).
         Global.getSector().addTransientScript(new data.scripts.campaign.intel.EISHartleyDevastationFactorAdder());
         if (newGame) {
@@ -809,13 +814,13 @@ public class eis_modPlugin extends BaseModPlugin {
         public void reportPlayerMarketTransaction(PlayerMarketTransaction transaction) {
            if (Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden") <= 40000000 && transaction.getSubmarket().getPlugin().isParticipatesInEconomy()) {
                if (transaction.getSubmarket().getSpecId().equals(Submarkets.GENERIC_MILITARY)|| transaction.getSubmarket().getSpecId().equals(Submarkets.SUBMARKET_OPEN)) {
-                   Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")-(Math.abs(transaction.getCreditValue()*0.04f*(eis_nex.isHardMode() ? 0.5f : 1f)*transaction.getSubmarket().getTariff())));
-                   Global.getSector().getMemoryWithoutUpdate().set("$EIS_OMTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_OMTax")-(Math.abs(transaction.getCreditValue()*0.04f*(eis_nex.isHardMode() ? 0.5f : 1f)*transaction.getSubmarket().getTariff())));
+                   Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")-(Math.abs(transaction.getCreditValue()*0.04f*transaction.getSubmarket().getTariff())));
+                   Global.getSector().getMemoryWithoutUpdate().set("$EIS_OMTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_OMTax")-(Math.abs(transaction.getCreditValue()*0.04f*transaction.getSubmarket().getTariff())));
                }
                if (transaction.getSubmarket().getPlugin().isBlackMarket() || transaction.getSubmarket().getSpecId().equals(Submarkets.SUBMARKET_BLACK)) {
                    if (eis_nex.isLoyalistRebellion(transaction.getMarket())) {
-                            Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")-(Math.abs(transaction.getCreditValue()*0.08f*(eis_nex.isHardMode() ? 0.5f : 1f))));
-                            Global.getSector().getMemoryWithoutUpdate().set("$EIS_BMHISTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_BMHISTax")-(Math.abs(transaction.getCreditValue()*0.08f*(eis_nex.isHardMode() ? 0.5f : 1f))));
+                            Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")-(Math.abs(transaction.getCreditValue()*0.08f)));
+                            Global.getSector().getMemoryWithoutUpdate().set("$EIS_BMHISTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_BMHISTax")-(Math.abs(transaction.getCreditValue()*0.08f)));
                     } else {
                         Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")+(Math.abs(transaction.getCreditValue()*0.1f)));
                         Global.getSector().getMemoryWithoutUpdate().set("$EIS_BMTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_BMTax")+(Math.abs(transaction.getCreditValue()*0.1f)));
@@ -830,8 +835,15 @@ public class eis_modPlugin extends BaseModPlugin {
             if (Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden") <= 40000000) {
                 float f = 1f / Global.getSettings().getFloat("economyIterPerMonth");
                 CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
-                float crewCost = playerFleet.getCargo().getCrew() * Global.getSettings().getInt("crewSalary") * 0.1f * f;
-                float marineCost = playerFleet.getCargo().getMarines() * Global.getSettings().getInt("marineSalary") * f;
+                // same per-head pay as vanilla CoreScript's monthly upkeep, including extended mode's multipliers
+                int crewSalary = Global.getSettings().getInt("crewSalary");
+                int marineSalary = Global.getSettings().getInt("marineSalary");
+                if (Misc.isExtended()) {
+                    crewSalary = (int) (crewSalary * Global.getSettings().getFloat("ext_crewSalaryMult"));
+                    marineSalary = (int) (marineSalary * Global.getSettings().getFloat("ext_marineSalaryMult"));
+                }
+                float crewCost = playerFleet.getCargo().getCrew() * crewSalary * 0.1f * f;
+                float marineCost = playerFleet.getCargo().getMarines() * marineSalary * f;
                 float officersalary = 0;
                 float adminsalary = 0;
                 for (OfficerDataAPI od : playerFleet.getFleetData().getOfficersCopy()) {
@@ -844,20 +856,20 @@ public class eis_modPlugin extends BaseModPlugin {
                     if (salary2 <= 0) continue;
                     adminsalary += salary2 * 0.1f * f;
                 }
-                float taxrefund = crewCost+marineCost+officersalary+adminsalary*(eis_nex.isHardMode() ? 0.5f : 1f);
-                if (Global.getSector().getPlayerFleet().getCargo().getCredits().get() >= (eis_nex.isHardMode() ? 2500000f : 5000000f) && MathUtils.getRandomNumberInRange(1, 5) <= 3) {
+                float taxrefund = crewCost+marineCost+officersalary+adminsalary;
+                if (Global.getSector().getPlayerFleet().getCargo().getCredits().get() >= 2500000f && MathUtils.getRandomNumberInRange(1, 5) <= 3) {
                     float wealthcredit = 0.000154f*Math.round(Global.getSector().getPlayerFleet().getCargo().getCredits().get())*f;
                     Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")+wealthcredit);
                     Global.getSector().getMemoryWithoutUpdate().set("$EIS_WealthTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_WealthTax")+wealthcredit);
                     if ("hegemony".equals(Misc.getCommissionFactionId()) || "ironshell".equals(Misc.getCommissionFactionId()) || eis_nex.playerIsAlly()) {
-                        if (Math.abs(Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_PayrollTax")) <= Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_WealthTax")+(eis_nex.isHardMode() ? 25000f : 50000f)) {
+                        if (Math.abs(Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_PayrollTax")) <= Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_WealthTax")+50000f) {
                             Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")-taxrefund);
                             Global.getSector().getMemoryWithoutUpdate().set("$EIS_PayrollTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_PayrollTax")-taxrefund);
                         }
                     }
                 } else {
                     if ("hegemony".equals(Misc.getCommissionFactionId()) || "ironshell".equals(Misc.getCommissionFactionId()) || eis_nex.playerIsAlly()) {
-                        if (Math.abs(Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_PayrollTax")) <= Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_WealthTax")+(eis_nex.isHardMode() ? 25000f : 50000f)) {
+                        if (Math.abs(Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_PayrollTax")) <= Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_WealthTax")+50000f) {
                             Global.getSector().getMemoryWithoutUpdate().set("$EIS_taxburden", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden")-taxrefund);
                             Global.getSector().getMemoryWithoutUpdate().set("$EIS_PayrollTax", Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_PayrollTax")-taxrefund);
                         }
@@ -868,6 +880,36 @@ public class eis_modPlugin extends BaseModPlugin {
             No...
                 Oh...
             Maybe?*/
+        }
+
+        // Extended mode's officer combat pay (0.98.5) is charged straight after each engagement by
+        // FleetEncounterContext, not through the monthly upkeep reportEconomyTick reads above. Same 5% refund as the
+        // monthly officer salary, under the same commission check and cap. Vanilla accrues it for deployed and
+        // retreated ships; Misc.getCombatPay is 0 outside extended mode and for anyone who isn't a player officer,
+        // so both sides of the engagement can be summed as they are.
+        @Override
+        public void reportPlayerEngagement(EngagementResultAPI result) {
+            if (result == null || !Misc.isExtended()) return;
+            if (Global.getSector().getMemoryWithoutUpdate().getFloat("$EIS_taxburden") > 40000000) return;
+            if (!("hegemony".equals(Misc.getCommissionFactionId()) || "ironshell".equals(Misc.getCommissionFactionId()) || eis_nex.playerIsAlly())) return;
+
+            float combatPay = 0f;
+            for (EngagementResultForFleetAPI side : new EngagementResultForFleetAPI[] {result.getWinnerResult(), result.getLoserResult()}) {
+                if (side == null) continue;
+                List<FleetMemberAPI> paid = new ArrayList<>(side.getDeployed());
+                paid.addAll(side.getRetreated());
+                for (FleetMemberAPI member : paid) {
+                    combatPay += Misc.getCombatPay(member.getCaptain(), member);
+                }
+            }
+            float refund = combatPay * 0.05f;
+            if (refund <= 0f) return;
+
+            MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
+            if (Math.abs(mem.getFloat("$EIS_PayrollTax")) <= mem.getFloat("$EIS_WealthTax") + 50000f) {
+                mem.set("$EIS_taxburden", mem.getFloat("$EIS_taxburden") - refund);
+                mem.set("$EIS_PayrollTax", mem.getFloat("$EIS_PayrollTax") - refund);
+            }
         }
         
         // true while the annul block applies its drop to the other faction (see below), so that change is not handled again

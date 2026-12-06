@@ -159,15 +159,14 @@ public class eis_xiv {
 
 		public void applyEffectsAfterShipCreation(ShipAPI ship, String id) {
 			if (!isXIVShip(ship)) return;
-			List<String> wings = ship.getVariant().getWings();
-			if (wings.contains("eis_gunshield_wing") || wings.contains("eis_gunblade_wing")) {
-				ship.addListener(new WingDoublerListener(ship));
-			} else {
-				MagicSubsystemsManager.addSubsystemToShip(ship, new GunshieldEscortSubsystem(ship));
-			}
+			// Station modules are created with their parent's captain, so they get this skill too, but the engine links
+			// them to their parent only after this runs: isStationModule() is still false here. EliteSetupListener
+			// makes the decision on the ship's first combat frame instead, when that link exists.
+			ship.addListener(new EliteSetupListener(ship));
 		}
 
 		public void unapplyEffectsAfterShipCreation(ShipAPI ship, String id) {
+			ship.removeListenerOfClass(EliteSetupListener.class);
 			ship.removeListenerOfClass(WingDoublerListener.class);
 			MagicSubsystemsManager.removeSubsystemFromShip(ship, GunshieldEscortSubsystem.class);
 		}
@@ -208,8 +207,37 @@ public class eis_xiv {
 		}
 	}
 
+	// Runs once, on the ship's first combat frame: station modules never get wing doubling or their own escort drones,
+	// even when the module itself counts as XIV. Ship.advance iterates a copy of its listeners, so adding and removing
+	// listeners from here is safe.
+	public static class EliteSetupListener implements AdvanceableListener {
+		private final ShipAPI ship;
+
+		public EliteSetupListener(ShipAPI ship) {
+			this.ship = ship;
+		}
+
+		public void advance(float amount) {
+			if (ship.getOriginalOwner() == -1) return; // refit screen preview: wait, never set up there
+			ship.removeListener(this);
+			if (ship.isStationModule()) return;
+			List<String> wings = ship.getVariant().getWings();
+			if (wings.contains("eis_gunshield_wing") || wings.contains("eis_gunblade_wing")) {
+				ship.addListener(new WingDoublerListener(ship));
+			} else {
+				MagicSubsystemsManager.addSubsystemToShip(ship, new GunshieldEscortSubsystem(ship));
+			}
+		}
+	}
+
+	// Keeps the doubled half of the wing topped up through the bay's extra deployments. Those go through the
+	// normal refit timer (one fighter per refit interval, scaled by the bay's replacement rate). Fast replacements
+	// are granted only once, when the bay's wing first exists, so the doubled half launches together with the base
+	// wing; granting them every frame (as before) made every lost or Stormbringer-converted drone come back in
+	// under a second.
 	public static class WingDoublerListener implements AdvanceableListener {
 		private final ShipAPI ship;
+		private final Set<FighterLaunchBayAPI> fastLaunchGranted = new HashSet<>();
 
 		public WingDoublerListener(ShipAPI ship) {
 			this.ship = ship;
@@ -233,12 +261,14 @@ public class eis_xiv {
 				}
 				int deployed = bay.getWing().getWingMembers().size();
 				int maxTotal = wingSpec.getNumFighters() * WING_SIZE_MULT;
-				int actualAdd = maxTotal - deployed;
-				if (actualAdd > 0) {
-					bay.setExtraDeployments(actualAdd);
-					bay.setExtraDeploymentLimit(maxTotal);
-					bay.setExtraDuration(9999999f);
-					bay.setFastReplacements(actualAdd);
+				int missing = Math.max(0, maxTotal - deployed);
+				bay.setExtraDeploymentLimit(maxTotal);
+				bay.setExtraDuration(9999999f);
+				// overwritten, not added to: always the current shortfall, 0 when full, so the bay never runs a
+				// refit cycle whose launch would be refused
+				bay.setExtraDeployments(missing);
+				if (fastLaunchGranted.add(bay)) {
+					bay.setFastReplacements(bay.getFastReplacements() + wingSpec.getNumFighters());
 				}
 			}
 		}

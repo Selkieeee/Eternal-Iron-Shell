@@ -18,6 +18,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.util.Misc;
 
+import data.scripts.EISContactFaction;
 import data.scripts.campaign.EISAcheronPatrol;
 import data.scripts.campaign.intel.EISHellOfOurOwnMakingIntel;
 import data.scripts.campaign.intel.EISHellOfOurOwnMakingTalkTrigger;
@@ -177,6 +178,20 @@ public class EISHellOfOurOwnMaking extends BaseCommandPlugin {
         hartley.getStats().setLevel(HARTLEY_LEVEL);
     }
 
+    /**
+     * FleetData.addOfficer switches an officer's faction to the player fleet's, and removeOfficer doesn't switch it
+     * back. Once Hartley is out of the player's fleet he is Iron Shell again: his commission options, the tax option
+     * and the patrols he commands read his faction. Called when he leaves and on every game load (repairs saves where
+     * he left before this existed).
+     */
+    public static void restoreHartleyFaction() {
+        PersonAPI hartley = getHartley();
+        if (hartley == null || isHartleyInPlayerFleet()) return;
+        if (!EISContactFaction.IRON_SHELL.equals(hartley.getFaction().getId())) {
+            hartley.setFaction(EISContactFaction.IRON_SHELL);
+        }
+    }
+
     /** A copy of Hartley with only the skills he brings to the player's fleet, for the recruit screen's skill panel. */
     public static PersonAPI createRecruitPreview() {
         PersonAPI hartley = getHartley();
@@ -276,6 +291,7 @@ public class EISHellOfOurOwnMaking extends BaseCommandPlugin {
             if (LEAVE_TAKES_ACHERON && acheron == null && isQuestAcheron(member) && !member.isFlagship()) acheron = member;
         }
         fleet.getFleetData().removeOfficer(hartley);
+        restoreHartleyFaction();
         syncHartleySkills(); // back to his NPC skills (leadership and industry)
         if (text != null) AddRemoveCommodity.addOfficerLossText(hartley, text);
         if (acheron != null) {
