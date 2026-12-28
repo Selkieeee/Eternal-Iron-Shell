@@ -178,7 +178,9 @@ public class eis_VengeanceGlowScript implements EveryFrameWeaponEffectPlugin {
         float currentBrightness;
         if (ship.getSystem().isCoolingDown()) {
             float totalCooldown = ship.getSystem().getCooldown();
-            currentBrightness = totalCooldown > 0f ? ship.getSystem().getCooldownRemaining() / totalCooldown : 0f;
+            // Clamped: other mods can call setCooldownRemaining() with more than the full cooldown (e.g. system hacks),
+            // which would push the alpha below past 1 and crash new Color().
+            currentBrightness = totalCooldown > 0f ? Math.max(0f, Math.min(1f, ship.getSystem().getCooldownRemaining() / totalCooldown)) : 0f;
         } else {
             currentBrightness = ship.getSystem().getEffectLevel();
         }

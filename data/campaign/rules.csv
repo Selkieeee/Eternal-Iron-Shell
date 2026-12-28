@@ -3431,9 +3431,11 @@ The station's security detail escorts you back to your shuttle, and you are noti
 Text from the author (batch 3). Grammar pass: no changes.
 Requested (user): the music switches to ShellInteraction_Hostile (music_ironshell_market_hostile). The exit moved to a Continue (EISHoomDcLeaveSel) so the track plays while the reply is on screen; relation, contact and closed-flag changes still happen here.
 Requested (user): needs 2 points of vanilla's Andradaist score ($player.sd_trueBeliever) and adds 2 more.",
-EISHoomIntelNotDecrypted,EISHoomIntelCheck,!$global.sd7s_decryptedAndradaFiles,"SetEnabled eis_hoom_intelAndradas false
+EISHoomIntelNotDecrypted,EISHoomIntelCheck,"!$global.sd7s_decryptedAndradaFiles
+!$global.sd7s_missionCompleted","SetEnabled eis_hoom_intelAndradas false
 SetTooltip eis_hoom_intelAndradas ""You need to decrypt the ANDRADA files first.""",,,"Greys out ""It seems to have to do with Andrada"" until the ANDRADA files are decrypted. $global.sd7s_decryptedAndradaFiles is set by vanilla The Seven Sons when the files are cracked and never unset.
-INVENTED: tooltip text ""You need to decrypt the ANDRADA files first.""",
+INVENTED: tooltip text ""You need to decrypt the ANDRADA files first.""
+Changed: also requires !$global.sd7s_missionCompleted. Vanilla unsets $global.sd7s_decryptedAndradaFiles when The Seven Sons ends (BaseHubMission.connectWithGlobalFlag), which greyed this out for players who finished Seven Sons first. $global.sd7s_missionCompleted stays set: the mission's COMPLETED trigger sets it after that cleanup has run.",
 EISHoomDiscussHighlightRep,eis_VNSectorDiscussionOptions,"$isPerson
 $id == eisdarren
 EISVibeCheck 50 100",EIS_DynamicPaginatedOptions setColor eis_hoom_discuss highlight,,,"Requested (user): highlight the option when it can be used. EIS_DynamicPaginatedOptions setColor only colours the option if a print row added it in the same menu, so the conditions here need not repeat the print row's.
@@ -3561,3 +3563,7 @@ EISValorousStart
 NGCDone",,,"Requested (user): a copy of the Hyperion survival start with the eis_valorous_survival variant (from saves/common/SCVE), 7 random d-mods (the Hyperion has 7), 1 crew and 7500 more credits. The script is vanilla's survival path (ngcRandomExt3Sel, then NGCSelectDifficultyExt) with the ship swapped and EISValorousStart added right after NGCAddStandardStartingScript, so it runs after the standard start script.
 Changed (user): the same fixed 7 d-mods as the Hyperion instead of random ones, and a fixed 20000 credits instead of 7500 more than the Hyperion.
 Changed (user): Compromised Armor in place of Faulty Automated Systems (the Valorous has the same minimum and maximum crew); same change on the Nexerelin variant eis_valorous_survival_nex.",
+EISHoomReportHighlightCompleted,eis_VNSectorDiscussionOptions,"$isPerson
+$id == eisdarren
+EISHellOfOurOwnMaking sdtuReached DELIVER_NEWS
+$global.sd7s_missionCompleted",EIS_DynamicPaginatedOptions setColor eis_hoom_report highlight,,,"Same highlight as EISHoomReportHighlight, for players who finished The Seven Sons: vanilla unsets $global.sd7s_decryptedAndradaFiles when that mission ends, while $global.sd7s_missionCompleted stays set. Rules have no OR, so this is a second row.",
