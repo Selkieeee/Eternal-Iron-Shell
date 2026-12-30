@@ -1,3 +1,17 @@
+2.1.3
+-Taxes now capture survival mode officer combat pay for its refund calculation (only while the player has a hegemony/IS commission/nex allied, as with officer/crew salary)
+-Taxes now apply extended mode crew/marine salary multipliers for tax refund purposes
+-Wealth tax threshold 5mil -> 2.5mil (was previously only 2.5mil in nex hard mode)
+-(Nex) Valorous 7-dmod survival start migrated to the new survival option selector in nex 0.12.3d
+-Various adjustments to ship logistics stats, generally mirroring midline fuel costs rather than low tech
+-Indomitable burn 8->9, Dauntless burn 7->8
+
+-Fixed a bug in the Iron Heritage elite skill which was causing drones to respawn too quickly
+-Fixed an unintentional behavior in the Iron Heritage skill spawning drones for modules in some cross-mod situations
+-Fixed a bug causing a crash in the vengeance deco weapon when another mod set system cooldown above the max
+-Fixed a small bug with Hartley incorrectly re-offering the player a commission after recruited
+-Fixed a small bug with Hartley's diktat mini-quest progression if the player completes the usurpers follow-up quest but has not yet begun the next section of the questline
+
 2.1.2
 Fixed the survival mode valorous start being overwritten by the main menu mission reward version
 (main menu mission custom starts are still nex only)
